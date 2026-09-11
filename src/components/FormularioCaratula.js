@@ -7,10 +7,10 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { COLORES, FUENTES, BORDES, ESPACIADO, TAMANOS, VALORES_POR_DEFECTO } from '../utils/constantes';
 import { formatearFechaInput, obtenerTomoDesdeFecha, validarFechaCompleta, validarCedula } from '../utils/formatoFecha';
+import { mostrarAlerta } from '../utils/alerta';
 import BotonAccion from './BotonAccion';
 
 /**
@@ -77,31 +77,31 @@ export default function FormularioCaratula({
     const { descripcionDocumental, numeroExpediente, fechaApertura, fechaCierre } = datos;
 
     if (!descripcionDocumental.trim()) {
-      Alert.alert('Campo requerido', 'Ingresa la descripción documental (nombre completo y tipo).');
+      mostrarAlerta('Campo requerido', 'Ingresa la descripción documental (nombre completo y tipo).');
       return false;
     }
 
     const errCedula = validarCedula(numeroExpediente);
     if (errCedula) {
-      Alert.alert('Nº de Expediente inválido', errCedula);
+      mostrarAlerta('Nº de Expediente inválido', errCedula);
       return false;
     }
 
     if (!fechaApertura.trim()) {
-      Alert.alert('Campo requerido', 'Ingresa la fecha de apertura.');
+      mostrarAlerta('Campo requerido', 'Ingresa la fecha de apertura.');
       return false;
     }
 
     const errApertura = validarFechaCompleta(fechaApertura);
     if (errApertura) {
-      Alert.alert('Fecha de Apertura inválida', errApertura);
+      mostrarAlerta('Fecha de Apertura inválida', errApertura);
       return false;
     }
 
     if (fechaCierre.trim()) {
       const errCierre = validarFechaCompleta(fechaCierre);
       if (errCierre) {
-        Alert.alert('Fecha de Cierre inválida', errCierre);
+        mostrarAlerta('Fecha de Cierre inválida', errCierre);
         return false;
       }
     }

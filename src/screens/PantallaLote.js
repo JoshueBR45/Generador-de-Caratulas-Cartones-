@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BotonAccion from '../components/BotonAccion';
 import { generarPDFLote, compartirPDF, imprimirLote } from '../utils/generarPDF';
 import { guardarLote } from '../utils/almacenamiento';
+import { mostrarAlerta } from '../utils/alerta';
 import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 import {
   formatearFechaInput,
@@ -150,7 +151,7 @@ export default function PantallaLote({ navigation }) {
   const agregarCaratula = useCallback(() => {
     const error = validarForm(form);
     if (error) {
-      Alert.alert('Datos inválidos', error);
+      mostrarAlerta('Datos inválidos', error);
       return;
     }
 
@@ -186,7 +187,7 @@ export default function PantallaLote({ navigation }) {
   const guardarEdicion = useCallback(() => {
     const error = validarForm(formEdicion);
     if (error) {
-      Alert.alert('Datos inválidos', error);
+      mostrarAlerta('Datos inválidos', error);
       return;
     }
 
@@ -220,7 +221,7 @@ export default function PantallaLote({ navigation }) {
 
   // ─── Eliminar ítem ────────────────────────────────────────────────────────
   const eliminarItem = useCallback((id) => {
-    Alert.alert('Eliminar', '¿Deseas eliminar esta carátula de la lista?', [
+    mostrarAlerta('Eliminar', '¿Deseas eliminar esta carátula de la lista?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
@@ -233,7 +234,7 @@ export default function PantallaLote({ navigation }) {
   // ─── Generar todo el lote ─────────────────────────────────────────────────
   const generarTodo = useCallback(async () => {
     if (listaCaratulas.length === 0) {
-      Alert.alert('Sin datos', 'Agrega al menos una carátula a la lista.');
+      mostrarAlerta('Sin datos', 'Agrega al menos una carátula a la lista.');
       return;
     }
 
@@ -243,36 +244,40 @@ export default function PantallaLote({ navigation }) {
       const datosLimpio = listaCaratulas.map(({ id, ...datos }) => datos);
       await guardarLote(datosLimpio);
 
-      Alert.alert(
-        '📋 Lote Listo',
-        `${listaCaratulas.length} carátula(s) guardada(s) como lote. ¿Qué deseas hacer?`,
-        [
-          {
-            text: 'Generar PDF y Compartir',
-            onPress: async () => {
-              try {
-                const uri = await generarPDFLote(datosLimpio);
-                await compartirPDF(uri);
-              } catch (e) {
-                Alert.alert('Error', e.message);
-              }
+      if (Platform.OS === 'web') {
+        await generarPDFLote(datosLimpio);
+      } else {
+        Alert.alert(
+          '📋 Lote Listo',
+          `${listaCaratulas.length} carátula(s) guardada(s) como lote. ¿Qué deseas hacer?`,
+          [
+            {
+              text: 'Generar PDF y Compartir',
+              onPress: async () => {
+                try {
+                  const uri = await generarPDFLote(datosLimpio);
+                  await compartirPDF(uri);
+                } catch (e) {
+                  mostrarAlerta('Error', e.message);
+                }
+              },
             },
-          },
-          {
-            text: 'Imprimir Directo',
-            onPress: async () => {
-              try {
-                await imprimirLote(datosLimpio);
-              } catch (e) {
-                Alert.alert('Error', e.message);
-              }
+            {
+              text: 'Imprimir Directo',
+              onPress: async () => {
+                try {
+                  await imprimirLote(datosLimpio);
+                } catch (e) {
+                  mostrarAlerta('Error', e.message);
+                }
+              },
             },
-          },
-          { text: 'Solo Guardar', style: 'cancel' },
-        ]
-      );
+            { text: 'Solo Guardar', style: 'cancel' },
+          ]
+        );
+      }
     } catch (error) {
-      Alert.alert('Error', `No se pudo procesar el lote: ${error.message}`);
+      mostrarAlerta('Error', `No se pudo procesar el lote: ${error.message}`);
     } finally {
       setCargando(false);
     }
@@ -411,7 +416,7 @@ export default function PantallaLote({ navigation }) {
         {listaCaratulas.length > 0 && (
           <TouchableOpacity
             onPress={() => {
-              Alert.alert('Limpiar', '¿Deseas eliminar todas las carátulas de la lista?', [
+              mostrarAlerta('Limpiar', '¿Deseas eliminar todas las carátulas de la lista?', [
                 { text: 'Cancelar', style: 'cancel' },
                 {
                   text: 'Limpiar todo',

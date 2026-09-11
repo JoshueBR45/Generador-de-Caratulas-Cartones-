@@ -19,6 +19,7 @@ import {
   limpiarHistorial,
 } from '../utils/almacenamiento';
 import { generarPDF, compartirPDF, generarPDFLote } from '../utils/generarPDF';
+import { mostrarAlerta } from '../utils/alerta';
 import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 
 /**
@@ -95,7 +96,7 @@ export default function PantallaHistorial({ navigation }) {
       const uri = await generarPDF(item.datos);
       await compartirPDF(uri);
     } catch (e) {
-      Alert.alert('Error', e.message);
+      mostrarAlerta('Error', e.message);
     } finally {
       setCargandoId(null);
     }
@@ -108,14 +109,14 @@ export default function PantallaHistorial({ navigation }) {
       const uri = await generarPDFLote(datosLimpio);
       await compartirPDF(uri);
     } catch (e) {
-      Alert.alert('Error', e.message);
+      mostrarAlerta('Error', e.message);
     } finally {
       setCargandoId(null);
     }
   }, []);
 
   const manejarEliminar = useCallback((id) => {
-    Alert.alert('Eliminar', '¿Deseas eliminar esta carátula del historial?', [
+    mostrarAlerta('Eliminar', '¿Deseas eliminar esta carátula del historial?', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
@@ -129,7 +130,7 @@ export default function PantallaHistorial({ navigation }) {
   }, [cargarHistorial]);
 
   const manejarEliminarLote = useCallback((loteId, cantidad) => {
-    Alert.alert(
+    mostrarAlerta(
       'Eliminar Lote',
       `¿Deseas eliminar las ${cantidad} carátulas de este lote?`,
       [
@@ -147,7 +148,7 @@ export default function PantallaHistorial({ navigation }) {
   }, [cargarHistorial]);
 
   const manejarLimpiar = useCallback(() => {
-    Alert.alert(
+    mostrarAlerta(
       '⚠️ Limpiar Historial',
       '¿Deseas eliminar TODO el historial? Esta acción no se puede deshacer.',
       [

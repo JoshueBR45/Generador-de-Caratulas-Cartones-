@@ -5,11 +5,13 @@ import {
   StyleSheet,
   Alert,
   StatusBar,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FormularioCaratula from '../components/FormularioCaratula';
 import { generarPDF, compartirPDF, imprimirCaratula } from '../utils/generarPDF';
 import { guardarCaratula, actualizarCaratula } from '../utils/almacenamiento';
+import { mostrarAlerta } from '../utils/alerta';
 import { COLORES, ESPACIADO, TAMANOS } from '../utils/constantes';
 
 /**
@@ -35,45 +37,52 @@ export default function PantallaFormulario({ navigation, route }) {
         await guardarCaratula(datos);
       }
 
-      Alert.alert(
-        '📄 Carátula Lista',
-        '¿Qué deseas hacer?',
-        [
-          {
-            text: 'Generar PDF y Compartir',
-            onPress: async () => {
-              try {
-                const uri = await generarPDF(datos);
-                await compartirPDF(uri);
-              } catch (e) {
-                Alert.alert('Error', e.message);
-              }
+      if (Platform.OS === 'web') {
+        await generarPDF(datos);
+      } else {
+        Alert.alert(
+          '📄 Carátula Lista',
+          '¿Qué deseas hacer?',
+          [
+            {
+              text: 'Generar PDF y Compartir',
+              onPress: async () => {
+                try {
+                  const uri = await generarPDF(datos);
+                  await compartirPDF(uri);
+                } catch (e) {
+                  mostrarAlerta('Error', e.message);
+                }
+              },
             },
-          },
-          {
-            text: 'Imprimir Directo',
-            onPress: async () => {
-              try {
-                await imprimirCaratula(datos);
-              } catch (e) {
-                Alert.alert('Error', e.message);
-              }
+            {
+              text: 'Imprimir Directo',
+              onPress: async () => {
+                try {
+                  await imprimirCaratula(datos);
+                } catch (e) {
+                  mostrarAlerta('Error', e.message);
+                }
+              },
             },
-          },
-          {
-            text: 'Solo Guardar',
-            style: 'cancel',
-            onPress: () => {
-              Alert.alert('✅ Guardado', idEdicion
-                ? 'La carátula se actualizó en el historial.'
-                : 'La carátula se guardó en el historial.');
+            {
+              text: 'Solo Guardar',
+              style: 'cancel',
+              onPress: () => {
+                mostrarAlerta(
+                  '✅ Guardado',
+                  idEdicion
+                    ? 'La carátula se actualizó en el historial.'
+                    : 'La carátula se guardó en el historial.'
+                );
+              },
             },
-          },
-        ],
-        { cancelable: true }
-      );
+          ],
+          { cancelable: true }
+        );
+      }
     } catch (error) {
-      Alert.alert('Error', `No se pudo procesar: ${error.message}`);
+      mostrarAlerta('Error', `No se pudo procesar: ${error.message}`);
     } finally {
       setCargando(false);
     }
@@ -86,7 +95,7 @@ export default function PantallaFormulario({ navigation, route }) {
       } else {
         await guardarCaratula(datos);
       }
-      Alert.alert(
+      mostrarAlerta(
         '✅ Guardado',
         idEdicion
           ? 'La carátula se actualizó exitosamente.'
@@ -94,7 +103,7 @@ export default function PantallaFormulario({ navigation, route }) {
         [{ text: 'OK', onPress: () => navigation.goBack() }]
       );
     } catch (error) {
-      Alert.alert('Error', `No se pudo guardar: ${error.message}`);
+      mostrarAlerta('Error', `No se pudo guardar: ${error.message}`);
     }
   }, [idEdicion, navigation]);
 

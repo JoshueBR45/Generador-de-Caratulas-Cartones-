@@ -13,10 +13,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.ant.generadorcaratulas"
+      "bundleIdentifier": "com.ant.caratulascartones"
     },
     "android": {
-      "package": "com.ant.generadorcaratulas",
+      "package": "com.ant.caratulascartones",
       "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
@@ -32,9 +32,7 @@
       "expo-status-bar"
     ],
     "extra": {
-      "eas": {
-        "projectId": "40ba948f-8a2e-4ecf-99b0-cbfab748811e"
-      }
+      "eas": {}
     }
   }
 }

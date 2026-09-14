@@ -1,610 +1,279 @@
 import { LOGO_ANT_BASE64 } from './logoBase64.js';
-import { INSTITUCION, VALOR_DOCUMENTAL, CONSERVACION } from './constantes.js';
+import { INSTITUCION } from './constantes.js';
 
 /**
- * Genera el HTML que replica con precisión milimétrica la carátula de la ANT de Excel.
- * Estructura de 8 columnas basada directamente en la plantilla oficial "CARATULAS 2020.xlsx".
- *
- * @param {Object} datos
- * @returns {string} HTML listo para convertir a PDF horizontal A4
+ * Genera el HTML de UNA carátula (tabla).
+ * Se usa internamente para construir las páginas con 2 carátulas cada una.
  */
-export function generarPlantillaHTML(datos) {
+function generarTablaHTML(datos) {
   const {
-    descripcionDocumental = '',
-    numeroExpediente = '',
-    fechaApertura = '',
-    fechaCierre = '',
-    noFojas = '',
-    noTomo = '',
+    nroExpedientes = '',
+    fechaInicio = '',
+    fechaFin = '',
   } = datos || {};
 
-  const marcarX = (valor) => (valor ? 'X' : '');
-
-  return `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Carátula ANT</title>
-  <style>
-    @page {
-      size: A4 landscape;
-      margin: 18mm 20mm;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    body {
-      font-family: Calibri, Arial, Helvetica, sans-serif;
-      background-color: #ffffff;
-      color: #000000;
-      width: 100%;
-    }
-
-    .caratula-container {
-      width: 100%;
-      max-width: 255mm;
-      margin: 0 auto;
-    }
-
-    .caratula-tabla {
-      width: 100%;
-      border-collapse: collapse;
-      border: 2px solid #000000;
-      table-layout: fixed;
-      background: #ffffff;
-    }
-
-    .caratula-tabla td {
-      border: 1px solid #000000;
-      vertical-align: middle;
-      color: #000000;
-      padding: 3px 5px;
-      overflow: hidden;
-    }
-
-    /* Etiquetas principales (labels) */
-    .lbl {
-      font-weight: bold;
-      text-align: center;
-      font-size: 14pt;
-      line-height: 1.2;
-      background: #ffffff;
-    }
-
-    /* Valores de datos */
-    .val {
-      text-align: center;
-      font-size: 14pt;
-      background: #ffffff;
-    }
-
-    /* Opciones de texto alineadas a la izquierda */
-    .opt-lbl {
-      font-weight: bold;
-      font-size: 14pt;
-      text-align: left;
-      padding-left: 6px;
-      line-height: 1.2;
-    }
-
-    /* Casillas de marca X */
-    .chk {
-      text-align: center;
-      font-size: 14pt;
-      font-weight: bold;
-    }
-
-    /* Celda del Logo ANT */
-    .logo-td {
-      text-align: center;
-      vertical-align: middle;
-      padding: 3px 6px;
-    }
-
-    .logo-img {
-      max-width: 175px;
-      max-height: 50px;
-      width: auto;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-      object-fit: contain;
-    }
-
-    /* Título principal institucional */
-    .titulo-inst {
-      text-align: center;
-      font-size: 14pt;
-      font-weight: bold;
-      letter-spacing: 0.3px;
-    }
-  </style>
-</head>
-<body>
-  <div class="caratula-container">
+  return `
     <table class="caratula-tabla">
       <colgroup>
-        <!-- Col A: 28.2% -->
-        <col style="width: 28.2%;" />
-        <!-- Col B: 9.8% -->
-        <col style="width: 9.8%;" />
-        <!-- Col C: 14.1% -->
-        <col style="width: 14.1%;" />
-        <!-- Col D: 19.1% -->
-        <col style="width: 19.1%;" />
-        <!-- Col E: 4.9% -->
-        <col style="width: 4.9%;" />
-        <!-- Col F: 14.1% -->
-        <col style="width: 14.1%;" />
-        <!-- Col G: 4.3% -->
-        <col style="width: 4.3%;" />
-        <!-- Col H: 5.5% -->
-        <col style="width: 5.5%;" />
+        <col style="width: 27%;" />
+        <col style="width: 25%;" />
+        <col style="width: 27%;" />
+        <col style="width: 21%;" />
       </colgroup>
 
       <!-- Fila 1: Logo ANT + AGENCIA NACIONAL DE TRÁNSITO -->
-      <tr style="height: 52px;">
-        <td class="logo-td">
-          <img src="${LOGO_ANT_BASE64}" class="logo-img" alt="Logo ANT" />
+      <tr>
+        <td style="
+          text-align: center;
+          vertical-align: middle;
+          padding: 6px 8px;
+          background: #ffffff;
+          height: 62px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          color-adjust: exact;
+        ">
+          <img
+            src="${LOGO_ANT_BASE64}"
+            alt="Logo ANT"
+            style="
+              max-width: 125px;
+              max-height: 52px;
+              width: auto;
+              height: auto;
+              display: block;
+              margin: 0 auto;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+              color-adjust: exact;
+              filter: none;
+              opacity: 1;
+            "
+          />
         </td>
-        <td colspan="7" class="titulo-inst">
+        <td colspan="3" style="
+          text-align: center;
+          font-size: 16pt;
+          font-weight: bold;
+          vertical-align: middle;
+          letter-spacing: 0.2px;
+          background: #ffffff;
+        ">
           ${INSTITUCION.nombre}
         </td>
       </tr>
 
       <!-- Fila 2: Sección Documental -->
-      <tr style="height: 36px;">
-        <td class="lbl">
-          Sección<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${INSTITUCION.seccionDocumental}
-        </td>
+      <tr style="height: 44px;">
+        <td class="lbl">Sección<br>Documental</td>
+        <td colspan="3" class="val">${INSTITUCION.seccionDocumental}</td>
       </tr>
 
       <!-- Fila 3: Subsección Documental -->
-      <tr style="height: 36px;">
-        <td class="lbl">
-          Subsección<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${INSTITUCION.subseccionDocumental}
-        </td>
+      <tr style="height: 44px;">
+        <td class="lbl">Subsección<br>documental</td>
+        <td colspan="3" class="val">${INSTITUCION.subseccionDocumental}</td>
       </tr>
 
       <!-- Fila 4: Serie Documental / Subserie Documental -->
-      <tr style="height: 40px;">
-        <td class="lbl">
-          Serie Documental
-        </td>
-        <td colspan="2" class="val" style="line-height: 1.2;">
-          Emision de Titulos<br>Habilitantes
-        </td>
-        <td colspan="2" class="lbl">
-          Subserie Documental
-        </td>
-        <td colspan="3" class="val">
-          ${INSTITUCION.subserieDocumental}
-        </td>
+      <tr style="height: 50px;">
+        <td class="lbl">Serie<br>Documental</td>
+        <td class="val" style="line-height: 1.25;">Emision de Titulos<br>Habilitantes</td>
+        <td class="lbl">Subserie<br>Documental</td>
+        <td class="val">${INSTITUCION.subserieDocumental}</td>
       </tr>
 
-      <!-- Fila 5: Descripción Documental -->
-      <tr style="height: 40px;">
-        <td class="lbl">
-          Descripción<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${(descripcionDocumental || '').toUpperCase()}
-        </td>
+      <!-- Fila 5 y 6: Nro. Expedientes + Fecha Inicio / Fecha Fin -->
+      <tr style="height: 52px;">
+        <td rowspan="2" class="lbl">Nro.<br>Expedientes</td>
+        <td rowspan="2" class="val" style="font-size: 16pt; font-weight: bold;">${nroExpedientes}</td>
+        <td class="lbl">Fecha Inicio</td>
+        <td class="val">${fechaInicio}</td>
       </tr>
-
-      <!-- Fila 6: Número de Expediente -->
-      <tr style="height: 38px;">
-        <td class="lbl">
-          Número de<br>Expediente
-        </td>
-        <td colspan="7" class="val">
-          ${numeroExpediente}
-        </td>
-      </tr>
-
-      <!-- Fila 7: Fecha de Apertura / Fecha de Cierre -->
-      <tr style="height: 38px;">
-        <td class="lbl">
-          Fecha de<br>Apertura
-        </td>
-        <td colspan="2" class="val">
-          ${fechaApertura}
-        </td>
-        <td colspan="2" class="lbl">
-          Fecha de Cierre
-        </td>
-        <td colspan="3" class="val">
-          ${fechaCierre}
-        </td>
-      </tr>
-
-      <!-- Fila 8: Valor Documental / Condiciones de Acceso (3 sub-filas) -->
-      <tr style="height: 26px;">
-        <td rowspan="3" class="lbl">
-          Valor<br>Documental
-        </td>
-        <td rowspan="3" colspan="2" class="val">
-          &nbsp;
-        </td>
-        <td rowspan="3" colspan="2" class="lbl">
-          Condiciones de Acceso
-        </td>
-        <td colspan="2" class="opt-lbl">
-          Reservado
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.reservado)}
-        </td>
-      </tr>
-      <tr style="height: 26px;">
-        <td colspan="2" class="opt-lbl">
-          Confidencial
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.confidencial)}
-        </td>
-      </tr>
-      <tr style="height: 26px;">
-        <td colspan="2" class="opt-lbl">
-          Público
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.publico)}
-        </td>
-      </tr>
-
-      <!-- Fila 9: Plazo de Conservación / Destino Final / Fojas / Tomo (2 sub-filas) -->
-      <tr style="height: 28px;">
-        <td rowspan="2" class="lbl">
-          Plazo de<br>Conservación
-        </td>
-        <td rowspan="2" class="val">
-          ${CONSERVACION.plazo}
-        </td>
-        <td rowspan="2" class="lbl">
-          Destino Final
-        </td>
-        <td class="opt-lbl">
-          Conservación
-        </td>
-        <td class="chk">
-          ${marcarX(CONSERVACION.destinoFinal.conservacion)}
-        </td>
-        <td class="opt-lbl">
-          No de Fojas
-        </td>
-        <td colspan="2" class="val">
-          ${noFojas}
-        </td>
-      </tr>
-      <tr style="height: 28px;">
-        <td class="opt-lbl">
-          Eliminación
-        </td>
-        <td class="chk">
-          ${marcarX(CONSERVACION.destinoFinal.eliminacion)}
-        </td>
-        <td class="opt-lbl">
-          No de Tomo
-        </td>
-        <td colspan="2" class="val" style="white-space: nowrap;">
-          ${noTomo}
-        </td>
+      <tr style="height: 52px;">
+        <td class="lbl">Fecha Fin</td>
+        <td class="val">${fechaFin}</td>
       </tr>
     </table>
+  `;
+}
+
+/**
+ * CSS compartido para todas las plantillas.
+ * Tamaño: A4 (210 x 297 mm), orientación vertical.
+ * La página se divide en dos mitades idénticas de 148.5mm cada una,
+ * con cada carátula perfectamente centrada en su mitad para doblar y cortar.
+ */
+const ESTILOS_COMUNES = `
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  html, body {
+    font-family: Arial, Calibri, Helvetica, sans-serif;
+    background-color: #ffffff !important;
+    color: #000000;
+    width: 210mm;
+    margin: 0 auto;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Una página A4 contiene 2 mitades exactas */
+  .pagina {
+    width: 210mm;
+    height: 297mm;
+    max-height: 297mm;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  /* Cada mitad mide exactamente 148.5mm (mitad de 297mm) */
+  .mitad {
+    width: 100%;
+    height: 148.5mm;
+    max-height: 148.5mm;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 14mm;
+    box-sizing: border-box;
+  }
+
+  /* Línea guía punteada para doblar y cortar por la mitad exacta */
+  .mitad-superior {
+    border-bottom: 1px dashed #b0b0b0;
+  }
+
+  .caratula-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #000000;
+    table-layout: fixed;
+    background: #ffffff !important;
+  }
+
+  .caratula-tabla td {
+    border: 1.5px solid #000000;
+    vertical-align: middle;
+    color: #000000;
+    padding: 5px 8px;
+    overflow: hidden;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Etiquetas principales - TAMAÑO 16pt */
+  .lbl {
+    font-weight: bold;
+    text-align: center;
+    font-size: 16pt;
+    line-height: 1.2;
+  }
+
+  /* Valores - TAMAÑO 16pt */
+  .val {
+    text-align: center;
+    font-size: 16pt;
+  }
+
+  /* Forzar colores en impresión para TODAS las imágenes */
+  img {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+`;
+
+/**
+ * Genera el HTML con DOS carátulas iguales en una sola página A4 portrait.
+ * Cada una centrada en su mitad exacta (148.5mm) para doblar y cortar.
+ *
+ * @param {Object} datos - Campos: nroExpedientes, fechaInicio, fechaFin
+ * @returns {string} HTML listo para PDF
+ */
+export function generarPlantillaHTML(datos) {
+  const tablaHTML = generarTablaHTML(datos);
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carátulas Cartones ANT</title>
+  <style>${ESTILOS_COMUNES}</style>
+</head>
+<body>
+  <div class="pagina">
+    <div class="mitad mitad-superior">
+      ${tablaHTML}
+    </div>
+    <div class="mitad">
+      ${tablaHTML}
+    </div>
   </div>
 </body>
 </html>`.trim();
 }
 
 /**
- * Genera el HTML para imprimir múltiples carátulas en lote (horizontal A4).
+ * Genera el HTML para imprimir múltiples carátulas en lote.
+ * Agrupa de 2 en 2 por página (A4 portrait).
+ *
  * @param {Array<Object>} listaCaratulas
  * @returns {string}
  */
 export function generarPlantillaLoteHTML(listaCaratulas) {
-  const marcarX = (valor) => (valor ? 'X' : '');
+  // Agrupar en pares de 2
+  const paginas = [];
+  for (let i = 0; i < listaCaratulas.length; i += 2) {
+    const par = [listaCaratulas[i], listaCaratulas[i + 1]].filter(Boolean);
+    paginas.push(par);
+  }
 
-  const tablas = listaCaratulas.map((datos, index) => {
-    const {
-      descripcionDocumental = '',
-      numeroExpediente = '',
-      fechaApertura = '',
-      fechaCierre = '',
-      noFojas = '',
-      noTomo = '',
-    } = datos || {};
-
-    const esUltima = index === listaCaratulas.length - 1;
+  const paginasHTML = paginas.map((par, idx) => {
+    const esUltima = idx === paginas.length - 1;
+    const mitadesHTML = par.map((datos, indexEnPar) => {
+      const esSuperior = indexEnPar === 0 && par.length > 1;
+      return `
+      <div class="mitad ${esSuperior ? 'mitad-superior' : ''}">
+        ${generarTablaHTML(datos)}
+      </div>`;
+    }).join('\n');
 
     return `
-  <div class="caratula-container" style="${!esUltima ? 'page-break-after: always;' : ''}">
-    <table class="caratula-tabla">
-      <colgroup>
-        <col style="width: 28.2%;" />
-        <col style="width: 9.8%;" />
-        <col style="width: 14.1%;" />
-        <col style="width: 19.1%;" />
-        <col style="width: 4.9%;" />
-        <col style="width: 14.1%;" />
-        <col style="width: 4.3%;" />
-        <col style="width: 5.5%;" />
-      </colgroup>
-
-      <!-- Fila 1: Logo ANT + AGENCIA NACIONAL DE TRÁNSITO -->
-      <tr style="height: 52px;">
-        <td class="logo-td">
-          <img src="${LOGO_ANT_BASE64}" class="logo-img" alt="Logo ANT" />
-        </td>
-        <td colspan="7" class="titulo-inst">
-          ${INSTITUCION.nombre}
-        </td>
-      </tr>
-
-      <!-- Fila 2: Sección Documental -->
-      <tr style="height: 36px;">
-        <td class="lbl">
-          Sección<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${INSTITUCION.seccionDocumental}
-        </td>
-      </tr>
-
-      <!-- Fila 3: Subsección Documental -->
-      <tr style="height: 36px;">
-        <td class="lbl">
-          Subsección<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${INSTITUCION.subseccionDocumental}
-        </td>
-      </tr>
-
-      <!-- Fila 4: Serie Documental / Subserie Documental -->
-      <tr style="height: 40px;">
-        <td class="lbl">
-          Serie Documental
-        </td>
-        <td colspan="2" class="val" style="line-height: 1.2;">
-          Emision de Titulos<br>Habilitantes
-        </td>
-        <td colspan="2" class="lbl">
-          Subserie Documental
-        </td>
-        <td colspan="3" class="val">
-          ${INSTITUCION.subserieDocumental}
-        </td>
-      </tr>
-
-      <!-- Fila 5: Descripción Documental -->
-      <tr style="height: 40px;">
-        <td class="lbl">
-          Descripción<br>Documental
-        </td>
-        <td colspan="7" class="val">
-          ${(descripcionDocumental || '').toUpperCase()}
-        </td>
-      </tr>
-
-      <!-- Fila 6: Número de Expediente -->
-      <tr style="height: 38px;">
-        <td class="lbl">
-          Número de<br>Expediente
-        </td>
-        <td colspan="7" class="val">
-          ${numeroExpediente}
-        </td>
-      </tr>
-
-      <!-- Fila 7: Fecha de Apertura / Fecha de Cierre -->
-      <tr style="height: 38px;">
-        <td class="lbl">
-          Fecha de<br>Apertura
-        </td>
-        <td colspan="2" class="val">
-          ${fechaApertura}
-        </td>
-        <td colspan="2" class="lbl">
-          Fecha de Cierre
-        </td>
-        <td colspan="3" class="val">
-          ${fechaCierre}
-        </td>
-      </tr>
-
-      <!-- Fila 8: Valor Documental / Condiciones de Acceso (3 sub-filas) -->
-      <tr style="height: 26px;">
-        <td rowspan="3" class="lbl">
-          Valor<br>Documental
-        </td>
-        <td rowspan="3" colspan="2" class="val">
-          &nbsp;
-        </td>
-        <td rowspan="3" colspan="2" class="lbl">
-          Condiciones de Acceso
-        </td>
-        <td colspan="2" class="opt-lbl">
-          Reservado
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.reservado)}
-        </td>
-      </tr>
-      <tr style="height: 26px;">
-        <td colspan="2" class="opt-lbl">
-          Confidencial
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.confidencial)}
-        </td>
-      </tr>
-      <tr style="height: 26px;">
-        <td colspan="2" class="opt-lbl">
-          Público
-        </td>
-        <td class="chk">
-          ${marcarX(VALOR_DOCUMENTAL.condicionesAcceso.publico)}
-        </td>
-      </tr>
-
-      <!-- Fila 9: Plazo de Conservación / Destino Final / Fojas / Tomo (2 sub-filas) -->
-      <tr style="height: 28px;">
-        <td rowspan="2" class="lbl">
-          Plazo de<br>Conservación
-        </td>
-        <td rowspan="2" class="val">
-          ${CONSERVACION.plazo}
-        </td>
-        <td rowspan="2" class="lbl">
-          Destino Final
-        </td>
-        <td class="opt-lbl">
-          Conservación
-        </td>
-        <td class="chk">
-          ${marcarX(CONSERVACION.destinoFinal.conservacion)}
-        </td>
-        <td class="opt-lbl">
-          No de Fojas
-        </td>
-        <td colspan="2" class="val">
-          ${noFojas}
-        </td>
-      </tr>
-      <tr style="height: 28px;">
-        <td class="opt-lbl">
-          Eliminación
-        </td>
-        <td class="chk">
-          ${marcarX(CONSERVACION.destinoFinal.eliminacion)}
-        </td>
-        <td class="opt-lbl">
-          No de Tomo
-        </td>
-        <td colspan="2" class="val" style="white-space: nowrap;">
-          ${noTomo}
-        </td>
-      </tr>
-    </table>
-  </div>
-    `;
+  <div class="pagina" style="${!esUltima ? 'page-break-after: always;' : ''}">
+    ${mitadesHTML}
+  </div>`;
   }).join('\n');
 
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Carátulas ANT - Lote</title>
-  <style>
-    @page {
-      size: A4 landscape;
-      margin: 18mm 20mm;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    body {
-      font-family: Calibri, Arial, Helvetica, sans-serif;
-      background-color: #ffffff;
-      color: #000000;
-      width: 100%;
-    }
-
-    .caratula-container {
-      width: 100%;
-      max-width: 255mm;
-      margin: 0 auto;
-    }
-
-    .caratula-tabla {
-      width: 100%;
-      border-collapse: collapse;
-      border: 2px solid #000000;
-      table-layout: fixed;
-      background: #ffffff;
-    }
-
-    .caratula-tabla td {
-      border: 1px solid #000000;
-      vertical-align: middle;
-      color: #000000;
-      padding: 3px 5px;
-      overflow: hidden;
-    }
-
-    .lbl {
-      font-weight: bold;
-      text-align: center;
-      font-size: 14pt;
-      line-height: 1.2;
-      background: #ffffff;
-    }
-
-    .val {
-      text-align: center;
-      font-size: 14pt;
-      background: #ffffff;
-    }
-
-    .opt-lbl {
-      font-weight: bold;
-      font-size: 14pt;
-      text-align: left;
-      padding-left: 6px;
-      line-height: 1.2;
-    }
-
-    .chk {
-      text-align: center;
-      font-size: 14pt;
-      font-weight: bold;
-    }
-
-    .logo-td {
-      text-align: center;
-      vertical-align: middle;
-      padding: 3px 6px;
-    }
-
-    .logo-img {
-      max-width: 175px;
-      max-height: 50px;
-      width: auto;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-      object-fit: contain;
-    }
-
-    .titulo-inst {
-      text-align: center;
-      font-size: 14pt;
-      font-weight: bold;
-      letter-spacing: 0.3px;
-    }
-  </style>
+  <title>Carátulas Cartones ANT - Lote</title>
+  <style>${ESTILOS_COMUNES}</style>
 </head>
 <body>
-  ${tablas}
+  ${paginasHTML}
 </body>
 </html>`.trim();
 }

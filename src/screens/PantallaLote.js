@@ -22,19 +22,14 @@ import { mostrarAlerta } from '../utils/alerta';
 import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 import {
   formatearFechaInput,
-  obtenerTomoDesdeFecha,
   validarFechaCompleta,
-  validarCedula,
 } from '../utils/formatoFecha';
 
 // ─── Estado vacío del formulario ──────────────────────────────────────────────
 const FORM_VACIO = {
-  descripcion: '',
-  expediente: '',
-  fechaApertura: '',
-  fechaCierre: '',
-  fojas: '',
-  tomo: '',
+  nroExpedientes: '',
+  fechaInicio: '',
+  fechaFin: '',
 };
 
 /**
@@ -58,35 +53,21 @@ export default function PantallaLote({ navigation }) {
     setForm((prev) => ({ ...prev, [campo]: valor }));
   }, []);
 
-  const manejarAperturaForm = useCallback((texto) => {
+  const manejarInicioForm = useCallback((texto) => {
     setForm((prev) => {
-      const formateada = formatearFechaInput(texto, prev.fechaApertura);
-      const updates = { fechaApertura: formateada };
-      if (!prev.fechaCierre || prev.fechaCierre === prev.fechaApertura) {
-        updates.fechaCierre = formateada;
-      }
-      const tomoAnterior = obtenerTomoDesdeFecha(prev.fechaApertura);
-      if (!prev.tomo || prev.tomo === tomoAnterior) {
-        const nuevoTomo = obtenerTomoDesdeFecha(formateada);
-        // Si ya hay mes completo (2 dígitos) pero el tomo es vacío (mes inválido) → limpiar
-        // Si aún se está escribiendo el mes (incompleto) → conservar para no parpadear
-        const partes = formateada.split('/');
-        const mesCompleto = partes.length >= 2 && partes[1].length === 2;
-        if (nuevoTomo) {
-          updates.tomo = nuevoTomo;
-        } else if (!formateada || mesCompleto) {
-          updates.tomo = '';
-        }
-        // else: mes incompleto, dejar prev.tomo sin cambios
+      const formateada = formatearFechaInput(texto, prev.fechaInicio);
+      const updates = { fechaInicio: formateada };
+      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
+        updates.fechaFin = formateada;
       }
       return { ...prev, ...updates };
     });
   }, []);
 
-  const manejarCierreForm = useCallback((texto) => {
+  const manejarFinForm = useCallback((texto) => {
     setForm((prev) => ({
       ...prev,
-      fechaCierre: formatearFechaInput(texto, prev.fechaCierre),
+      fechaFin: formatearFechaInput(texto, prev.fechaFin),
     }));
   }, []);
 
@@ -95,54 +76,36 @@ export default function PantallaLote({ navigation }) {
     setFormEdicion((prev) => ({ ...prev, [campo]: valor }));
   }, []);
 
-  const manejarAperturaEdicion = useCallback((texto) => {
+  const manejarInicioEdicion = useCallback((texto) => {
     setFormEdicion((prev) => {
-      const formateada = formatearFechaInput(texto, prev.fechaApertura);
-      const updates = { fechaApertura: formateada };
-
-      // Sincronizar cierre si estaba igual a la apertura anterior
-      if (!prev.fechaCierre || prev.fechaCierre === prev.fechaApertura) {
-        updates.fechaCierre = formateada;
+      const formateada = formatearFechaInput(texto, prev.fechaInicio);
+      const updates = { fechaInicio: formateada };
+      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
+        updates.fechaFin = formateada;
       }
-
-      // En el modal de edición el tomo SIEMPRE sigue la apertura.
-      // (No usamos guard para evitar desincronización con datos guardados.)
-      const nuevoTomo = obtenerTomoDesdeFecha(formateada);
-      const partes = formateada.split('/');
-      const mesCompleto = partes.length >= 2 && partes[1].length === 2;
-      if (nuevoTomo) {
-        updates.tomo = nuevoTomo;           // mes válido → actualizar
-      } else if (!formateada || mesCompleto) {
-        updates.tomo = '';                  // mes completo pero inválido, o vacío → limpiar
-      }
-      // mes incompleto todavía → no tocar tomo para evitar parpadeo
-
       return { ...prev, ...updates };
     });
   }, []);
 
-  const manejarCierreEdicion = useCallback((texto) => {
+  const manejarFinEdicion = useCallback((texto) => {
     setFormEdicion((prev) => ({
       ...prev,
-      fechaCierre: formatearFechaInput(texto, prev.fechaCierre),
+      fechaFin: formatearFechaInput(texto, prev.fechaFin),
     }));
   }, []);
 
   // ─── Validar formulario (devuelve mensaje o null) ─────────────────────────
   const validarForm = useCallback((f) => {
-    if (!f.descripcion.trim()) {
-      return 'Ingresa la descripción (nombre y tipo).';
+    if (!f.nroExpedientes.trim()) {
+      return 'Ingresa el número de expedientes.';
     }
-    const errCedula = validarCedula(f.expediente);
-    if (errCedula) return errCedula;
-
-    if (f.fechaApertura) {
-      const err = validarFechaCompleta(f.fechaApertura);
-      if (err) return `Fecha de Apertura no válida.\n${err}`;
+    if (f.fechaInicio) {
+      const err = validarFechaCompleta(f.fechaInicio);
+      if (err) return `Fecha Inicio no válida.\n${err}`;
     }
-    if (f.fechaCierre) {
-      const err = validarFechaCompleta(f.fechaCierre);
-      if (err) return `Fecha de Cierre no válida.\n${err}`;
+    if (f.fechaFin) {
+      const err = validarFechaCompleta(f.fechaFin);
+      if (err) return `Fecha Fin no válida.\n${err}`;
     }
     return null;
   }, []);
@@ -157,12 +120,9 @@ export default function PantallaLote({ navigation }) {
 
     const nueva = {
       id: Date.now().toString(),
-      descripcionDocumental: form.descripcion.trim(),
-      numeroExpediente: form.expediente.trim(),
-      fechaApertura: form.fechaApertura || '',
-      fechaCierre: form.fechaCierre || '',
-      noFojas: form.fojas || '',
-      noTomo: form.tomo || '',
+      nroExpedientes: form.nroExpedientes.trim(),
+      fechaInicio: form.fechaInicio || '',
+      fechaFin: form.fechaFin || '',
     };
 
     setListaCaratulas((prev) => [...prev, nueva]);
@@ -173,12 +133,9 @@ export default function PantallaLote({ navigation }) {
   const abrirEdicion = useCallback((item) => {
     setItemEditando(item);
     setFormEdicion({
-      descripcion: item.descripcionDocumental || '',
-      expediente: item.numeroExpediente || '',
-      fechaApertura: item.fechaApertura || '',
-      fechaCierre: item.fechaCierre || '',
-      fojas: item.noFojas || '',
-      tomo: item.noTomo || '',
+      nroExpedientes: item.nroExpedientes || '',
+      fechaInicio: item.fechaInicio || '',
+      fechaFin: item.fechaFin || '',
     });
     setModalVisible(true);
   }, []);
@@ -196,12 +153,9 @@ export default function PantallaLote({ navigation }) {
         c.id === itemEditando.id
           ? {
               ...c,
-              descripcionDocumental: formEdicion.descripcion.trim(),
-              numeroExpediente: formEdicion.expediente.trim(),
-              fechaApertura: formEdicion.fechaApertura || '',
-              fechaCierre: formEdicion.fechaCierre || '',
-              noFojas: formEdicion.fojas || '',
-              noTomo: formEdicion.tomo || '',
+              nroExpedientes: formEdicion.nroExpedientes.trim(),
+              fechaInicio: formEdicion.fechaInicio || '',
+              fechaFin: formEdicion.fechaFin || '',
             }
           : c
       )
@@ -293,18 +247,11 @@ export default function PantallaLote({ navigation }) {
 
         <View style={styles.listContent}>
           <Text style={styles.listNombre} numberOfLines={1}>
-            {item.descripcionDocumental?.toUpperCase() || 'Sin nombre'}
+            Exp: {item.nroExpedientes || 'Sin número'}
           </Text>
           <Text style={styles.listExpediente} numberOfLines={1}>
-            Exp: {item.numeroExpediente || 'N/A'}{'  •  '}{item.fechaApertura || 'Sin fecha'}
+            {item.fechaInicio || 'Sin fecha inicio'}{'  →  '}{item.fechaFin || 'Sin fecha fin'}
           </Text>
-          {(item.noFojas || item.noTomo) ? (
-            <Text style={styles.listExtra} numberOfLines={1}>
-              {item.noFojas ? `Fojas: ${item.noFojas}` : ''}
-              {item.noFojas && item.noTomo ? '  •  ' : ''}
-              {item.noTomo ? `Tomo: ${item.noTomo}` : ''}
-            </Text>
-          ) : null}
         </View>
 
         <View style={styles.listAcciones}>
@@ -346,57 +293,30 @@ export default function PantallaLote({ navigation }) {
       <View style={styles.formularioRapido}>
         <TextInput
           style={styles.inputRapido}
-          value={form.descripcion}
-          onChangeText={(v) => actualizarForm('descripcion', v)}
-          placeholder="Nombre / Tipo"
+          value={form.nroExpedientes}
+          onChangeText={(v) => actualizarForm('nroExpedientes', v)}
+          placeholder="Nro. Expedientes"
           placeholderTextColor={COLORES.bordeClaro}
           autoCapitalize="characters"
         />
         <View style={styles.filaInputs}>
           <TextInput
             style={[styles.inputRapido, styles.inputMitad]}
-            value={form.expediente}
-            onChangeText={(v) => actualizarForm('expediente', v.replace(/\D/g, '').slice(0, 10))}
-            placeholder="Nº Expediente (10 dígitos)"
+            value={form.fechaInicio}
+            onChangeText={manejarInicioForm}
+            placeholder="Fecha Inicio (dd/mm/aaaa)"
             placeholderTextColor={COLORES.bordeClaro}
             keyboardType="numeric"
             maxLength={10}
           />
           <TextInput
             style={[styles.inputRapido, styles.inputMitad]}
-            value={form.fechaApertura}
-            onChangeText={manejarAperturaForm}
-            placeholder="Apertura (dd/mm/aaaa)"
+            value={form.fechaFin}
+            onChangeText={manejarFinForm}
+            placeholder="Fecha Fin (dd/mm/aaaa)"
             placeholderTextColor={COLORES.bordeClaro}
             keyboardType="numeric"
             maxLength={10}
-          />
-        </View>
-        <View style={styles.filaInputs}>
-          <TextInput
-            style={[styles.inputRapido, styles.inputMitad]}
-            value={form.fechaCierre}
-            onChangeText={manejarCierreForm}
-            placeholder="Cierre (dd/mm/aaaa)"
-            placeholderTextColor={COLORES.bordeClaro}
-            keyboardType="numeric"
-            maxLength={10}
-          />
-          <TextInput
-            style={[styles.inputRapido, styles.inputTercio]}
-            value={form.fojas}
-            onChangeText={(v) => actualizarForm('fojas', v)}
-            placeholder="Fojas"
-            placeholderTextColor={COLORES.bordeClaro}
-            keyboardType="numeric"
-          />
-          <TextInput
-            style={[styles.inputRapido, styles.inputTercio]}
-            value={form.tomo}
-            onChangeText={(v) => actualizarForm('tomo', v)}
-            placeholder="Tomo (16-sep)"
-            placeholderTextColor={COLORES.bordeClaro}
-            autoCapitalize="none"
           />
         </View>
         <BotonAccion
@@ -490,34 +410,23 @@ export default function PantallaLote({ navigation }) {
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              <Text style={styles.modalLabel}>Nombre / Tipo</Text>
+              <Text style={styles.modalLabel}>Nro. Expedientes</Text>
               <TextInput
                 style={styles.modalInput}
-                value={formEdicion.descripcion}
-                onChangeText={(v) => actualizarEdicion('descripcion', v)}
-                placeholder="Ej: ZAVALA ANCHUNDIA / RN TIPO B"
+                value={formEdicion.nroExpedientes}
+                onChangeText={(v) => actualizarEdicion('nroExpedientes', v)}
+                placeholder="Ej: 001-2024"
                 placeholderTextColor={COLORES.bordeClaro}
                 autoCapitalize="characters"
               />
 
-              <Text style={styles.modalLabel}>Nº Expediente (10 dígitos)</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={formEdicion.expediente}
-                onChangeText={(v) => actualizarEdicion('expediente', v.replace(/\D/g, '').slice(0, 10))}
-                placeholder="Ej: 1307097665"
-                placeholderTextColor={COLORES.bordeClaro}
-                keyboardType="numeric"
-                maxLength={10}
-              />
-
               <View style={styles.filaInputs}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Apertura</Text>
+                  <Text style={styles.modalLabel}>Fecha Inicio</Text>
                   <TextInput
                     style={styles.modalInput}
-                    value={formEdicion.fechaApertura}
-                    onChangeText={manejarAperturaEdicion}
+                    value={formEdicion.fechaInicio}
+                    onChangeText={manejarInicioEdicion}
                     placeholder="dd/mm/aaaa"
                     placeholderTextColor={COLORES.bordeClaro}
                     keyboardType="numeric"
@@ -526,41 +435,15 @@ export default function PantallaLote({ navigation }) {
                 </View>
                 <View style={{ width: ESPACIADO.sm }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Cierre</Text>
+                  <Text style={styles.modalLabel}>Fecha Fin</Text>
                   <TextInput
                     style={styles.modalInput}
-                    value={formEdicion.fechaCierre}
-                    onChangeText={manejarCierreEdicion}
+                    value={formEdicion.fechaFin}
+                    onChangeText={manejarFinEdicion}
                     placeholder="dd/mm/aaaa"
                     placeholderTextColor={COLORES.bordeClaro}
                     keyboardType="numeric"
                     maxLength={10}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.filaInputs}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Fojas</Text>
-                  <TextInput
-                    style={styles.modalInput}
-                    value={formEdicion.fojas}
-                    onChangeText={(v) => actualizarEdicion('fojas', v)}
-                    placeholder="Ej: 4"
-                    placeholderTextColor={COLORES.bordeClaro}
-                    keyboardType="numeric"
-                  />
-                </View>
-                <View style={{ width: ESPACIADO.sm }} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Tomo</Text>
-                  <TextInput
-                    style={styles.modalInput}
-                    value={formEdicion.tomo}
-                    onChangeText={(v) => actualizarEdicion('tomo', v)}
-                    placeholder="Ej: 16-sep"
-                    placeholderTextColor={COLORES.bordeClaro}
-                    autoCapitalize="none"
                   />
                 </View>
               </View>
@@ -634,9 +517,6 @@ const styles = StyleSheet.create({
   inputMitad: {
     flex: 1,
   },
-  inputTercio: {
-    flex: 0.6,
-  },
   contadorContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -696,11 +576,6 @@ const styles = StyleSheet.create({
   listExpediente: {
     color: COLORES.textoGris,
     fontSize: TAMANOS.xs,
-  },
-  listExtra: {
-    color: COLORES.bordeClaro,
-    fontSize: TAMANOS.xs,
-    marginTop: 2,
   },
   listAcciones: {
     flexDirection: 'row',
@@ -804,29 +679,27 @@ const styles = StyleSheet.create({
     gap: ESPACIADO.xs,
   },
   modalLabel: {
-    fontSize: TAMANOS.xs,
-    fontWeight: '600',
     color: COLORES.textoGrisClaro,
+    fontSize: TAMANOS.sm,
+    fontWeight: '600',
     marginBottom: ESPACIADO.xs,
     marginTop: ESPACIADO.sm,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   modalInput: {
     backgroundColor: COLORES.fondoInput,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: COLORES.borde,
-    borderRadius: BORDES.md,
+    borderRadius: BORDES.sm,
     paddingHorizontal: ESPACIADO.md,
     paddingVertical: ESPACIADO.sm + 2,
     color: COLORES.textoBlanco,
-    fontSize: TAMANOS.md,
-    minHeight: 46,
+    fontSize: TAMANOS.sm,
+    minHeight: 44,
   },
   modalBotones: {
     flexDirection: 'row',
-    gap: ESPACIADO.md,
     padding: ESPACIADO.lg,
+    gap: ESPACIADO.md,
     borderTopWidth: 1,
     borderTopColor: COLORES.borde,
   },
@@ -834,26 +707,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: ESPACIADO.md,
     borderRadius: BORDES.md,
-    borderWidth: 1.5,
-    borderColor: COLORES.borde,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center',
-    justifyContent: 'center',
   },
   botonCancelarTexto: {
-    color: COLORES.textoGris,
+    color: COLORES.textoGrisClaro,
     fontSize: TAMANOS.md,
     fontWeight: '600',
   },
   botonGuardar: {
-    flex: 2,
+    flex: 1.5,
     paddingVertical: ESPACIADO.md,
     borderRadius: BORDES.md,
-    backgroundColor: COLORES.primarioMuyClaro,
+    backgroundColor: COLORES.acento,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   botonGuardarTexto: {
-    color: COLORES.textoBlanco,
+    color: COLORES.textoOscuro,
     fontSize: TAMANOS.md,
     fontWeight: '700',
   },

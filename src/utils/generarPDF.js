@@ -83,13 +83,13 @@ export async function generarPDF(datos) {
 
     const { uri, base64 } = await Print.printToFileAsync({
       html,
-      width: 842, // A4 landscape width (297 mm)
-      height: 595, // A4 landscape height (210 mm)
+      width: 595,  // A4 portrait width (210 mm)
+      height: 842, // A4 portrait height (297 mm)
       base64: true,
     });
 
-    const numExpLimpio = (datos?.numeroExpediente || 'sin_exp').toString().replace(/[^a-zA-Z0-9_-]/g, '_');
-    const nombreArchivo = `Caratula_${numExpLimpio}_${Date.now()}.pdf`;
+    const numExpLimpio = (datos?.nroExpedientes || datos?.numeroExpediente || 'sin_exp').toString().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const nombreArchivo = `Caratula_Carton_${numExpLimpio}_${Date.now()}.pdf`;
     const nuevoUri = `${FileSystem.documentDirectory}${nombreArchivo}`;
 
     if (base64) {
@@ -129,12 +129,12 @@ export async function generarPDFLote(listaCaratulas) {
 
     const { uri, base64 } = await Print.printToFileAsync({
       html,
-      width: 842, // A4 landscape width (297 mm)
-      height: 595, // A4 landscape height (210 mm)
+      width: 595,  // A4 portrait width (210 mm)
+      height: 842, // A4 portrait height (297 mm)
       base64: true,
     });
 
-    const nombreArchivo = `Caratulas_Lote_${Date.now()}.pdf`;
+    const nombreArchivo = `Caratulas_Cartones_Lote_${Date.now()}.pdf`;
     const nuevoUri = `${FileSystem.documentDirectory}${nombreArchivo}`;
 
     if (base64) {
@@ -172,7 +172,7 @@ export async function compartirPDF(uri) {
 
     await Sharing.shareAsync(uri, {
       mimeType: 'application/pdf',
-      dialogTitle: 'Compartir Carátula ANT',
+      dialogTitle: 'Compartir Carátula Cartón ANT',
       UTI: 'com.adobe.pdf',
     });
   } catch (error) {

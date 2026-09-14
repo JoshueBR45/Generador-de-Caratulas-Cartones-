@@ -182,10 +182,10 @@ export default function PantallaHistorial({ navigation }) {
       <View style={styles.cardHeader}>
         <View style={styles.cardInfo}>
           <Text style={styles.cardNombre} numberOfLines={1}>
-            {item?.datos?.descripcionDocumental?.toUpperCase() || 'Sin nombre'}
+            Exp: {item?.datos?.nroExpedientes || 'Sin número'}
           </Text>
           <Text style={styles.cardExpediente}>
-            Exp: {item?.datos?.numeroExpediente || 'N/A'}
+            {item?.datos?.fechaInicio || '—'} → {item?.datos?.fechaFin || '—'}
           </Text>
           <Text style={styles.cardFecha}>
             Creado: {formatearFecha(item.fechaCreacion)}
@@ -196,17 +196,12 @@ export default function PantallaHistorial({ navigation }) {
       <View style={styles.cardDetalles}>
         <View style={styles.detallePill}>
           <Text style={styles.detalleTexto}>
-            📅 {item?.datos?.fechaApertura || '—'}
+            📅 Inicio: {item?.datos?.fechaInicio || '—'}
           </Text>
         </View>
         <View style={styles.detallePill}>
           <Text style={styles.detalleTexto}>
-            📋 Fojas: {item?.datos?.noFojas || '—'}
-          </Text>
-        </View>
-        <View style={styles.detallePill}>
-          <Text style={styles.detalleTexto}>
-            📖 Tomo: {item?.datos?.noTomo || '—'}
+            🏁 Fin: {item?.datos?.fechaFin || '—'}
           </Text>
         </View>
       </View>
@@ -277,10 +272,10 @@ export default function PantallaHistorial({ navigation }) {
               <Text style={styles.loteItemNumero}>{idx + 1}.</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.loteItemNombre} numberOfLines={1}>
-                  {item.datos?.descripcionDocumental?.toUpperCase() || 'Sin nombre'}
+                  Exp: {item.datos?.nroExpedientes || 'Sin número'}
                 </Text>
                 <Text style={styles.loteItemDetalle} numberOfLines={1}>
-                  Exp: {item.datos?.numeroExpediente || 'N/A'}{'  •  '}{item.datos?.fechaApertura || ''}
+                  {item.datos?.fechaInicio || '—'} → {item.datos?.fechaFin || '—'}
                 </Text>
               </View>
               {/* Botón editar individual (solo si expandido) */}

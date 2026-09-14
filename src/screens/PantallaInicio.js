@@ -29,7 +29,7 @@ export default function PantallaInicio({ navigation }) {
             resizeMode="contain"
           />
         </View>
-        <Text style={styles.titulo}>Generador de Carátulas</Text>
+        <Text style={styles.titulo}>Carátulas Cartones ANT</Text>
         <View style={styles.badge}>
           <Text style={styles.badgeTexto}>v1.0 • 100% Offline</Text>
         </View>

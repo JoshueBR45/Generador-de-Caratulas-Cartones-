@@ -9,12 +9,15 @@ import {
   Platform,
 } from 'react-native';
 import { COLORES, FUENTES, BORDES, ESPACIADO, TAMANOS, VALORES_POR_DEFECTO } from '../utils/constantes';
-import { formatearFechaInput, obtenerTomoDesdeFecha, validarFechaCompleta, validarCedula } from '../utils/formatoFecha';
+import { formatearFechaInput, validarFechaCompleta } from '../utils/formatoFecha';
 import { mostrarAlerta } from '../utils/alerta';
 import BotonAccion from './BotonAccion';
 
 /**
- * Formulario con los 6 campos editables de la carátula ANT.
+ * Formulario con los 3 campos editables de la carátula ANT:
+ * - Nro. Expedientes
+ * - Fecha Inicio
+ * - Fecha Fin
  */
 export default function FormularioCaratula({
   datosIniciales = VALORES_POR_DEFECTO,
@@ -25,83 +28,56 @@ export default function FormularioCaratula({
 }) {
   const init = datosIniciales || VALORES_POR_DEFECTO;
   const [datos, setDatos] = useState({
-    descripcionDocumental: init?.descripcionDocumental || '',
-    numeroExpediente: init?.numeroExpediente || '',
-    fechaApertura: init?.fechaApertura || '',
-    fechaCierre: init?.fechaCierre || '',
-    noFojas: init?.noFojas || '',
-    noTomo: init?.noTomo || '',
+    nroExpedientes: init?.nroExpedientes || '',
+    fechaInicio: init?.fechaInicio || '',
+    fechaFin: init?.fechaFin || '',
   });
 
   const actualizarCampo = useCallback((campo, valor) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }));
   }, []);
 
-  const manejarCambioFechaApertura = useCallback((texto) => {
+  const manejarCambioFechaInicio = useCallback((texto) => {
     setDatos((prev) => {
-      const fechaFormateada = formatearFechaInput(texto, prev.fechaApertura);
-      const updates = { fechaApertura: fechaFormateada };
+      const fechaFormateada = formatearFechaInput(texto, prev.fechaInicio);
+      const updates = { fechaInicio: fechaFormateada };
 
-      // Se pasa automáticamente a Fecha de Cierre si estaba vacía o sincronizada
-      if (!prev.fechaCierre || prev.fechaCierre === prev.fechaApertura) {
-        updates.fechaCierre = fechaFormateada;
-      }
-
-      // En Nº de Tomo se ubica automáticamente el día y mes (ej: 16-sep o 04-abr)
-      const tomoAnterior = obtenerTomoDesdeFecha(prev.fechaApertura);
-      if (!prev.noTomo || prev.noTomo === tomoAnterior) {
-        const nuevoTomo = obtenerTomoDesdeFecha(fechaFormateada);
-        const partes = fechaFormateada.split('/');
-        const mesCompleto = partes.length >= 2 && partes[1].length === 2;
-        if (nuevoTomo) {
-          updates.noTomo = nuevoTomo;
-        } else if (!fechaFormateada || mesCompleto) {
-          // Mes completo pero inválido (ej: 15) → limpiar tomo
-          updates.noTomo = '';
-        }
-        // Mes incompleto todavía → dejar sin cambios para no parpadear
+      // Si Fecha Fin estaba vacía o igual a Fecha Inicio anterior, sincronizarla
+      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
+        updates.fechaFin = fechaFormateada;
       }
 
       return { ...prev, ...updates };
     });
   }, []);
 
-  const manejarCambioFechaCierre = useCallback((texto) => {
+  const manejarCambioFechaFin = useCallback((texto) => {
     setDatos((prev) => ({
       ...prev,
-      fechaCierre: formatearFechaInput(texto, prev.fechaCierre),
+      fechaFin: formatearFechaInput(texto, prev.fechaFin),
     }));
   }, []);
 
   const validarDatos = useCallback(() => {
-    const { descripcionDocumental, numeroExpediente, fechaApertura, fechaCierre } = datos;
+    const { nroExpedientes, fechaInicio, fechaFin } = datos;
 
-    if (!descripcionDocumental.trim()) {
-      mostrarAlerta('Campo requerido', 'Ingresa la descripción documental (nombre completo y tipo).');
+    if (!nroExpedientes.trim()) {
+      mostrarAlerta('Campo requerido', 'Ingresa el número de expedientes.');
       return false;
     }
 
-    const errCedula = validarCedula(numeroExpediente);
-    if (errCedula) {
-      mostrarAlerta('Nº de Expediente inválido', errCedula);
-      return false;
+    if (fechaInicio.trim()) {
+      const errInicio = validarFechaCompleta(fechaInicio);
+      if (errInicio) {
+        mostrarAlerta('Fecha Inicio inválida', errInicio);
+        return false;
+      }
     }
 
-    if (!fechaApertura.trim()) {
-      mostrarAlerta('Campo requerido', 'Ingresa la fecha de apertura.');
-      return false;
-    }
-
-    const errApertura = validarFechaCompleta(fechaApertura);
-    if (errApertura) {
-      mostrarAlerta('Fecha de Apertura inválida', errApertura);
-      return false;
-    }
-
-    if (fechaCierre.trim()) {
-      const errCierre = validarFechaCompleta(fechaCierre);
-      if (errCierre) {
-        mostrarAlerta('Fecha de Cierre inválida', errCierre);
+    if (fechaFin.trim()) {
+      const errFin = validarFechaCompleta(fechaFin);
+      if (errFin) {
+        mostrarAlerta('Fecha Fin inválida', errFin);
         return false;
       }
     }
@@ -123,12 +99,9 @@ export default function FormularioCaratula({
 
   const limpiarFormulario = useCallback(() => {
     setDatos({
-      descripcionDocumental: '',
-      numeroExpediente: '',
-      fechaApertura: '',
-      fechaCierre: '',
-      noFojas: '',
-      noTomo: '',
+      nroExpedientes: '',
+      fechaInicio: '',
+      fechaFin: '',
     });
   }, []);
 
@@ -142,33 +115,17 @@ export default function FormularioCaratula({
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Descripción Documental */}
+        {/* Nro. Expedientes */}
         <View style={styles.campoContainer}>
-          <Text style={styles.etiqueta}>Descripción Documental</Text>
-          <Text style={styles.ayuda}>Nombre completo / Tipo de licencia</Text>
+          <Text style={styles.etiqueta}>Nro. Expedientes</Text>
+          <Text style={styles.ayuda}>Número de expediente o rango</Text>
           <TextInput
             style={styles.input}
-            value={datos.descripcionDocumental}
-            onChangeText={(val) => actualizarCampo('descripcionDocumental', val)}
-            placeholder="Ej: ZAVALA ANCHUNDIA LEONARDO EFRAIN/ RN TIPO B"
+            value={datos.nroExpedientes}
+            onChangeText={(val) => actualizarCampo('nroExpedientes', val)}
+            placeholder="Ej: 001-2024"
             placeholderTextColor={COLORES.bordeClaro}
             autoCapitalize="characters"
-            returnKeyType="next"
-          />
-        </View>
-
-        {/* Número de Expediente */}
-        <View style={styles.campoContainer}>
-          <Text style={styles.etiqueta}>Número de Expediente</Text>
-          <Text style={styles.ayuda}>Cédula de identidad o código</Text>
-          <TextInput
-            style={styles.input}
-            value={datos.numeroExpediente}
-            onChangeText={(val) => actualizarCampo('numeroExpediente', val.replace(/\D/g, '').slice(0, 10))}
-            placeholder="Ej: 1307097665"
-            placeholderTextColor={COLORES.bordeClaro}
-            keyboardType="numeric"
-            maxLength={10}
             returnKeyType="next"
           />
         </View>
@@ -176,11 +133,11 @@ export default function FormularioCaratula({
         {/* Fechas en fila */}
         <View style={styles.filaDoble}>
           <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>Fecha de Apertura</Text>
+            <Text style={styles.etiqueta}>Fecha Inicio</Text>
             <TextInput
               style={styles.input}
-              value={datos.fechaApertura}
-              onChangeText={manejarCambioFechaApertura}
+              value={datos.fechaInicio}
+              onChangeText={manejarCambioFechaInicio}
               placeholder="dd/mm/aaaa"
               placeholderTextColor={COLORES.bordeClaro}
               keyboardType="numeric"
@@ -189,43 +146,15 @@ export default function FormularioCaratula({
             />
           </View>
           <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>Fecha de Cierre</Text>
+            <Text style={styles.etiqueta}>Fecha Fin</Text>
             <TextInput
               style={styles.input}
-              value={datos.fechaCierre}
-              onChangeText={manejarCambioFechaCierre}
+              value={datos.fechaFin}
+              onChangeText={manejarCambioFechaFin}
               placeholder="dd/mm/aaaa"
               placeholderTextColor={COLORES.bordeClaro}
               keyboardType="numeric"
               maxLength={10}
-              returnKeyType="next"
-            />
-          </View>
-        </View>
-
-        {/* Fojas y Tomo en fila */}
-        <View style={styles.filaDoble}>
-          <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>No de Fojas</Text>
-            <TextInput
-              style={styles.input}
-              value={datos.noFojas}
-              onChangeText={(val) => actualizarCampo('noFojas', val)}
-              placeholder="Ej: 4"
-              placeholderTextColor={COLORES.bordeClaro}
-              keyboardType="numeric"
-              returnKeyType="next"
-            />
-          </View>
-          <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>No de Tomo</Text>
-            <TextInput
-              style={styles.input}
-              value={datos.noTomo}
-              onChangeText={(val) => actualizarCampo('noTomo', val)}
-              placeholder="Ej: 16-sep"
-              placeholderTextColor={COLORES.bordeClaro}
-              autoCapitalize="none"
               returnKeyType="done"
             />
           </View>

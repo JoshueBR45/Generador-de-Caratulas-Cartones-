@@ -9,7 +9,7 @@ export const INSTITUCION = {
   seccionDocumental: 'PROCESO DESCONCENTRADO',
   subseccionDocumental: 'DIRECCIÓN PROVINCIAL DE MANABÍ',
   serieDocumental: 'Emisión de Títulos Habilitantes',
-  subserieDocumental: 'LICENCIAS DE CONDUCIR',
+  subserieDocumental: 'LICENCIAS',
 };
 
 // Valor documental y condiciones de acceso
@@ -32,12 +32,9 @@ export const CONSERVACION = {
 
 // Valores por defecto para los campos editables
 export const VALORES_POR_DEFECTO = {
-  descripcionDocumental: '',
-  numeroExpediente: '',
-  fechaApertura: '',
-  fechaCierre: '',
-  noFojas: '',
-  noTomo: '',
+  nroExpedientes: '',
+  fechaInicio: '',
+  fechaFin: '',
 };
 
 // Colores del tema de la app

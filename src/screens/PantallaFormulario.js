@@ -41,7 +41,7 @@ export default function PantallaFormulario({ navigation, route }) {
         await generarPDF(datos);
       } else {
         Alert.alert(
-          '📄 Carátula Lista',
+          'Carátula Lista',
           '¿Qué deseas hacer?',
           [
             {
@@ -70,7 +70,7 @@ export default function PantallaFormulario({ navigation, route }) {
               style: 'cancel',
               onPress: () => {
                 mostrarAlerta(
-                  '✅ Guardado',
+                  'Guardado',
                   idEdicion
                     ? 'La carátula se actualizó en el historial.'
                     : 'La carátula se guardó en el historial.'
@@ -96,7 +96,7 @@ export default function PantallaFormulario({ navigation, route }) {
         await guardarCaratula(datos);
       }
       mostrarAlerta(
-        '✅ Guardado',
+        'Guardado',
         idEdicion
           ? 'La carátula se actualizó exitosamente.'
           : 'La carátula se guardó exitosamente en el historial.',

@@ -15,6 +15,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import BotonAccion from '../components/BotonAccion';
 import { generarPDFLote, compartirPDF, imprimirLote } from '../utils/generarPDF';
 import { guardarLote } from '../utils/almacenamiento';
@@ -203,7 +204,7 @@ export default function PantallaLote({ navigation }) {
         await generarPDFLote(datosLimpio);
       } else {
         Alert.alert(
-          '📋 Lote Listo',
+          'Lote Listo',
           `${listaCaratulas.length} carátula(s) guardada(s) como lote. ¿Qué deseas hacer?`,
           [
             {
@@ -261,14 +262,14 @@ export default function PantallaLote({ navigation }) {
             style={[styles.listBotonAccion, styles.listBotonEditar]}
             accessibilityLabel={`Editar ítem ${index + 1}`}
           >
-            <Text style={styles.listEditarTexto}>✏️</Text>
+            <Ionicons name="pencil" size={14} color="#3B82F6" />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => eliminarItem(item.id)}
             style={[styles.listBotonAccion, styles.listBotonEliminar]}
             accessibilityLabel={`Eliminar ítem ${index + 1}`}
           >
-            <Text style={styles.listEliminarTexto}>✕</Text>
+            <Ionicons name="trash-outline" size={14} color={COLORES.error} />
           </TouchableOpacity>
         </View>
       </View>
@@ -286,7 +287,10 @@ export default function PantallaLote({ navigation }) {
 
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.titulo}>📋 Generación por Lote</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: ESPACIADO.sm, marginBottom: 2 }}>
+          <Ionicons name="layers" size={24} color={COLORES.acento} />
+          <Text style={styles.titulo}>Generación por Lote</Text>
+        </View>
         <Text style={styles.subtitulo}>Agrega varias carátulas y genera todas de una vez</Text>
       </View>
 
@@ -325,10 +329,14 @@ export default function PantallaLote({ navigation }) {
           />
         </View>
         {errorRangoForm ? (
-          <Text style={styles.textoErrorRango}>⚠️ {errorRangoForm}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+            <Ionicons name="alert-circle-outline" size={14} color={COLORES.error} />
+            <Text style={styles.textoErrorRango}>{errorRangoForm}</Text>
+          </View>
         ) : null}
         <BotonAccion
-          titulo="➕  Agregar a la lista"
+          titulo="Agregar a la lista"
+          icono={<Ionicons name="add-circle-outline" size={18} color={COLORES.textoBlanco} />}
           onPress={agregarCaratula}
           variante="primario"
           tamano="md"
@@ -368,7 +376,7 @@ export default function PantallaLote({ navigation }) {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>📭</Text>
+            <Ionicons name="folder-open-outline" size={48} color={COLORES.bordeClaro} style={{ marginBottom: ESPACIADO.sm }} />
             <Text style={styles.emptyTexto}>
               No hay carátulas en la lista.{'\n'}Usa el formulario para agregar.
             </Text>
@@ -380,7 +388,8 @@ export default function PantallaLote({ navigation }) {
       {listaCaratulas.length > 0 && (
         <View style={[styles.botonGenerar, { paddingBottom: insets.bottom + ESPACIADO.md }]}>
           <BotonAccion
-            titulo={`📄  Generar ${listaCaratulas.length} PDF(s)`}
+            titulo={`Generar ${listaCaratulas.length} PDF(s)`}
+            icono={<Ionicons name="document-text-outline" size={20} color={COLORES.textoOscuro} />}
             onPress={generarTodo}
             variante="acento"
             tamano="lg"
@@ -407,7 +416,10 @@ export default function PantallaLote({ navigation }) {
             {/* Cabecera */}
             <View style={styles.modalHeader}>
               <View style={styles.modalPill} />
-              <Text style={styles.modalTitulo}>✏️  Editar carátula</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: ESPACIADO.xs, marginBottom: ESPACIADO.xs }}>
+                <Ionicons name="create-outline" size={20} color={COLORES.acento} />
+                <Text style={styles.modalTitulo}>Editar carátula</Text>
+              </View>
               <Text style={styles.modalSubtitulo}>Modifica los campos y guarda los cambios</Text>
             </View>
 
@@ -459,7 +471,10 @@ export default function PantallaLote({ navigation }) {
                 </View>
               </View>
               {errorRangoEdicion ? (
-                <Text style={styles.textoErrorRango}>⚠️ {errorRangoEdicion}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+                  <Ionicons name="alert-circle-outline" size={14} color={COLORES.error} />
+                  <Text style={styles.textoErrorRango}>{errorRangoEdicion}</Text>
+                </View>
               ) : null}
             </ScrollView>
 

@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORES, FUENTES, BORDES, ESPACIADO, TAMANOS, VALORES_POR_DEFECTO } from '../utils/constantes';
 import { formatearFechaInput, validarFechaCompleta, validarRangoFechas } from '../utils/formatoFecha';
 import { mostrarAlerta } from '../utils/alerta';
@@ -166,13 +167,17 @@ export default function FormularioCaratula({
           </View>
         </View>
         {errorRango ? (
-          <Text style={styles.textoErrorRango}>⚠️ {errorRango}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: -ESPACIADO.sm, marginBottom: ESPACIADO.md }}>
+            <Ionicons name="alert-circle-outline" size={14} color={COLORES.error} />
+            <Text style={styles.textoErrorRango}>{errorRango}</Text>
+          </View>
         ) : null}
 
         {/* Botones de acción */}
         <View style={styles.botonesContainer}>
           <BotonAccion
-            titulo={modoEdicion ? '✏️  Actualizar y Generar PDF' : '📄  Generar PDF'}
+            titulo={modoEdicion ? 'Actualizar y Generar PDF' : 'Generar PDF'}
+            icono={<Ionicons name={modoEdicion ? "create-outline" : "document-text-outline"} size={20} color={COLORES.textoOscuro} />}
             onPress={manejarGenerar}
             variante="acento"
             tamano="lg"
@@ -181,7 +186,8 @@ export default function FormularioCaratula({
           />
 
           <BotonAccion
-            titulo="💾  Guardar sin generar"
+            titulo="Guardar sin generar"
+            icono={<Ionicons name="save-outline" size={18} color={COLORES.textoBlanco} />}
             onPress={manejarGuardar}
             variante="primario"
             tamano="md"
@@ -189,7 +195,8 @@ export default function FormularioCaratula({
           />
 
           <BotonAccion
-            titulo="🗑️  Limpiar formulario"
+            titulo="Limpiar formulario"
+            icono={<Ionicons name="trash-outline" size={16} color={COLORES.textoGris} />}
             onPress={limpiarFormulario}
             variante="fantasma"
             tamano="sm"
@@ -240,8 +247,6 @@ const styles = StyleSheet.create({
   textoErrorRango: {
     color: COLORES.error,
     fontSize: TAMANOS.xs,
-    marginTop: -ESPACIADO.md,
-    marginBottom: ESPACIADO.md,
     fontWeight: '500',
   },
   filaDoble: {

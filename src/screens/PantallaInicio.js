@@ -8,6 +8,7 @@ import {
   Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 
 /**
@@ -43,7 +44,7 @@ export default function PantallaInicio({ navigation }) {
           onPress={() => navigation.navigate('Formulario')}
         >
           <View style={[styles.opcionIcono, { backgroundColor: 'rgba(255, 214, 0, 0.15)' }]}>
-            <Text style={styles.emoji}>📄</Text>
+            <Ionicons name="document-text" size={26} color={COLORES.acento} />
           </View>
           <View style={styles.opcionTextoContainer}>
             <Text style={styles.opcionTitulo}>Generar Carátula</Text>
@@ -51,7 +52,7 @@ export default function PantallaInicio({ navigation }) {
               Crea una carátula individual con los datos del expediente
             </Text>
           </View>
-          <Text style={styles.flecha}>›</Text>
+          <Ionicons name="chevron-forward" size={20} color={COLORES.bordeClaro} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -60,7 +61,7 @@ export default function PantallaInicio({ navigation }) {
           onPress={() => navigation.navigate('Lote')}
         >
           <View style={[styles.opcionIcono, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}>
-            <Text style={styles.emoji}>📋</Text>
+            <Ionicons name="layers" size={26} color="#3B82F6" />
           </View>
           <View style={styles.opcionTextoContainer}>
             <Text style={styles.opcionTitulo}>Generar por Lote</Text>
@@ -68,7 +69,7 @@ export default function PantallaInicio({ navigation }) {
               Crea múltiples carátulas de una sola vez
             </Text>
           </View>
-          <Text style={styles.flecha}>›</Text>
+          <Ionicons name="chevron-forward" size={20} color={COLORES.bordeClaro} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -77,7 +78,7 @@ export default function PantallaInicio({ navigation }) {
           onPress={() => navigation.navigate('Historial')}
         >
           <View style={[styles.opcionIcono, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-            <Text style={styles.emoji}>🗂️</Text>
+            <Ionicons name="archive" size={26} color="#10B981" />
           </View>
           <View style={styles.opcionTextoContainer}>
             <Text style={styles.opcionTitulo}>Historial</Text>
@@ -85,7 +86,7 @@ export default function PantallaInicio({ navigation }) {
               Consulta y regenera carátulas anteriores
             </Text>
           </View>
-          <Text style={styles.flecha}>›</Text>
+          <Ionicons name="chevron-forward" size={20} color={COLORES.bordeClaro} />
         </TouchableOpacity>
       </View>
 

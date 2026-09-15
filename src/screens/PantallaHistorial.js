@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import BotonAccion from '../components/BotonAccion';
 import {
   obtenerHistorial,
@@ -149,7 +150,7 @@ export default function PantallaHistorial({ navigation }) {
 
   const manejarLimpiar = useCallback(() => {
     mostrarAlerta(
-      '⚠️ Limpiar Historial',
+      'Limpiar Historial',
       '¿Deseas eliminar TODO el historial? Esta acción no se puede deshacer.',
       [
         { text: 'Cancelar', style: 'cancel' },
@@ -195,20 +196,23 @@ export default function PantallaHistorial({ navigation }) {
 
       <View style={styles.cardDetalles}>
         <View style={styles.detallePill}>
+          <Ionicons name="calendar-outline" size={13} color={COLORES.textoGrisClaro} style={{ marginRight: 4 }} />
           <Text style={styles.detalleTexto}>
-            📅 Inicio: {item?.datos?.fechaInicio || '—'}
+            Inicio: {item?.datos?.fechaInicio || '—'}
           </Text>
         </View>
         <View style={styles.detallePill}>
+          <Ionicons name="flag-outline" size={13} color={COLORES.textoGrisClaro} style={{ marginRight: 4 }} />
           <Text style={styles.detalleTexto}>
-            🏁 Fin: {item?.datos?.fechaFin || '—'}
+            Fin: {item?.datos?.fechaFin || '—'}
           </Text>
         </View>
       </View>
 
       <View style={styles.cardAcciones}>
         <BotonAccion
-          titulo="📄 Regenerar PDF"
+          titulo="Regenerar PDF"
+          icono={<Ionicons name="document-text-outline" size={15} color={COLORES.textoOscuro} />}
           onPress={() => regenerarPDF(item)}
           variante="acento"
           tamano="sm"
@@ -216,17 +220,18 @@ export default function PantallaHistorial({ navigation }) {
           style={{ flex: 1, marginRight: 6 }}
         />
         <BotonAccion
-          titulo="✏️ Editar"
+          titulo="Editar"
+          icono={<Ionicons name="create-outline" size={15} color={COLORES.textoBlanco} />}
           onPress={() => navigation.navigate('Formulario', {
             datos: item.datos,
             id: item.id,
           })}
           variante="secundario"
           tamano="sm"
-          style={{ flex: 0.6, marginRight: 6 }}
+          style={{ flex: 0.7, marginRight: 6 }}
         />
         <BotonAccion
-          titulo="🗑️"
+          icono={<Ionicons name="trash-outline" size={16} color={COLORES.textoBlanco} />}
           onPress={() => manejarEliminar(item.id)}
           variante="peligro"
           tamano="sm"
@@ -251,7 +256,7 @@ export default function PantallaHistorial({ navigation }) {
         >
           <View style={styles.loteInfo}>
             <View style={styles.loteBadge}>
-              <Text style={styles.loteBadgeTexto}>📦</Text>
+              <Ionicons name="layers" size={16} color={COLORES.textoBlanco} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.loteTitulo}>
@@ -262,7 +267,7 @@ export default function PantallaHistorial({ navigation }) {
               </Text>
             </View>
           </View>
-          <Text style={styles.loteFlecha}>{expandido ? '▲' : '▼'}</Text>
+          <Ionicons name={expandido ? "chevron-up" : "chevron-down"} size={18} color={COLORES.textoGris} />
         </TouchableOpacity>
 
         {/* Lista resumida de ítems del lote */}
@@ -287,7 +292,7 @@ export default function PantallaHistorial({ navigation }) {
                   })}
                   style={styles.loteItemEditarBtn}
                 >
-                  <Text style={styles.loteItemEditarTexto}>✏️</Text>
+                  <Ionicons name="pencil" size={13} color="#3B82F6" />
                 </TouchableOpacity>
               )}
             </View>
@@ -297,7 +302,8 @@ export default function PantallaHistorial({ navigation }) {
         {/* Acciones del lote (siempre visibles) */}
         <View style={styles.loteAcciones}>
           <BotonAccion
-            titulo="📄 Regenerar Lote"
+            titulo="Regenerar Lote"
+            icono={<Ionicons name="copy-outline" size={15} color={COLORES.textoOscuro} />}
             onPress={() => regenerarLote(items, loteId)}
             variante="acento"
             tamano="sm"
@@ -305,11 +311,12 @@ export default function PantallaHistorial({ navigation }) {
             style={{ flex: 1, marginRight: 6 }}
           />
           <BotonAccion
-            titulo="🗑️ Eliminar Lote"
+            titulo="Eliminar Lote"
+            icono={<Ionicons name="trash-outline" size={15} color={COLORES.textoBlanco} />}
             onPress={() => manejarEliminarLote(loteId, items.length)}
             variante="peligro"
             tamano="sm"
-            style={{ flex: 0.7 }}
+            style={{ flex: 0.8 }}
           />
         </View>
       </View>
@@ -332,7 +339,10 @@ export default function PantallaHistorial({ navigation }) {
       <View style={styles.header}>
         <View style={styles.headerFila}>
           <View>
-            <Text style={styles.titulo}>🗂️ Historial</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: ESPACIADO.sm }}>
+              <Ionicons name="archive" size={24} color={COLORES.acento} />
+              <Text style={styles.titulo}>Historial</Text>
+            </View>
             <Text style={styles.subtitulo}>
               {historial.length} carátula(s) guardada(s)
             </Text>
@@ -362,7 +372,7 @@ export default function PantallaHistorial({ navigation }) {
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>📭</Text>
+            <Ionicons name="folder-open-outline" size={48} color={COLORES.bordeClaro} style={{ marginBottom: ESPACIADO.sm }} />
             <Text style={styles.emptyTitulo}>Sin historial</Text>
             <Text style={styles.emptyTexto}>
               Las carátulas que generes aparecerán aquí.
@@ -456,6 +466,8 @@ const styles = StyleSheet.create({
     marginBottom: ESPACIADO.md,
   },
   detallePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderRadius: BORDES.full,
     paddingHorizontal: ESPACIADO.md,

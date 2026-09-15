@@ -165,3 +165,52 @@ export function obtenerTomoDesdeFecha(fecha = '') {
 
   return `${dia}-${abrev}`;
 }
+
+/**
+ * Parsea una cadena con formato dd/mm/aaaa a Date, o null si es inválida.
+ *
+ * @param {string} fecha
+ * @returns {Date|null}
+ */
+export function parsearFecha(fecha = '') {
+  if (!fecha || typeof fecha !== 'string') return null;
+  const partes = fecha.trim().split('/');
+  if (partes.length !== 3 || partes[2].length < 4) return null;
+
+  const dia = parseInt(partes[0], 10);
+  const mes = parseInt(partes[1], 10);
+  const año = parseInt(partes[2], 10);
+
+  if (isNaN(dia) || isNaN(mes) || isNaN(año)) return null;
+  return new Date(año, mes - 1, dia);
+}
+
+/**
+ * Valida que la fecha de fin no sea menor que la de inicio.
+ * Devuelve un mensaje de error si fechaFin es menor que fechaInicio, o null si es válida.
+ *
+ * @param {string} fechaInicio
+ * @param {string} fechaFin
+ * @returns {string|null}
+ */
+export function validarRangoFechas(fechaInicio = '', fechaFin = '') {
+  if (!fechaInicio || !fechaFin) return null;
+  if (fechaInicio.trim().length < 10 || fechaFin.trim().length < 10) return null;
+
+  const errInicio = validarFechaCompleta(fechaInicio);
+  if (errInicio) return null;
+
+  const errFin = validarFechaCompleta(fechaFin);
+  if (errFin) return null;
+
+  const dInicio = parsearFecha(fechaInicio);
+  const dFin = parsearFecha(fechaFin);
+
+  if (!dInicio || !dFin) return null;
+
+  if (dFin.getTime() < dInicio.getTime()) {
+    return 'La fecha de fin no puede ser menor que la fecha de inicio.';
+  }
+
+  return null;
+}

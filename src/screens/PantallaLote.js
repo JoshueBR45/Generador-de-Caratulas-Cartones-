@@ -23,6 +23,7 @@ import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 import {
   formatearFechaInput,
   validarFechaCompleta,
+  validarRangoFechas,
 } from '../utils/formatoFecha';
 
 // ─── Estado vacío del formulario ──────────────────────────────────────────────
@@ -54,14 +55,10 @@ export default function PantallaLote({ navigation }) {
   }, []);
 
   const manejarInicioForm = useCallback((texto) => {
-    setForm((prev) => {
-      const formateada = formatearFechaInput(texto, prev.fechaInicio);
-      const updates = { fechaInicio: formateada };
-      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
-        updates.fechaFin = formateada;
-      }
-      return { ...prev, ...updates };
-    });
+    setForm((prev) => ({
+      ...prev,
+      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+    }));
   }, []);
 
   const manejarFinForm = useCallback((texto) => {
@@ -77,14 +74,10 @@ export default function PantallaLote({ navigation }) {
   }, []);
 
   const manejarInicioEdicion = useCallback((texto) => {
-    setFormEdicion((prev) => {
-      const formateada = formatearFechaInput(texto, prev.fechaInicio);
-      const updates = { fechaInicio: formateada };
-      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
-        updates.fechaFin = formateada;
-      }
-      return { ...prev, ...updates };
-    });
+    setFormEdicion((prev) => ({
+      ...prev,
+      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+    }));
   }, []);
 
   const manejarFinEdicion = useCallback((texto) => {
@@ -93,6 +86,10 @@ export default function PantallaLote({ navigation }) {
       fechaFin: formatearFechaInput(texto, prev.fechaFin),
     }));
   }, []);
+
+  // Validar rango de fechas en tiempo real para feedback visual
+  const errorRangoForm = validarRangoFechas(form.fechaInicio, form.fechaFin);
+  const errorRangoEdicion = validarRangoFechas(formEdicion.fechaInicio, formEdicion.fechaFin);
 
   // ─── Validar formulario (devuelve mensaje o null) ─────────────────────────
   const validarForm = useCallback((f) => {
@@ -106,6 +103,10 @@ export default function PantallaLote({ navigation }) {
     if (f.fechaFin) {
       const err = validarFechaCompleta(f.fechaFin);
       if (err) return `Fecha Fin no válida.\n${err}`;
+    }
+    if (f.fechaInicio && f.fechaFin) {
+      const errRango = validarRangoFechas(f.fechaInicio, f.fechaFin);
+      if (errRango) return errRango;
     }
     return null;
   }, []);
@@ -310,7 +311,11 @@ export default function PantallaLote({ navigation }) {
             maxLength={10}
           />
           <TextInput
-            style={[styles.inputRapido, styles.inputMitad]}
+            style={[
+              styles.inputRapido,
+              styles.inputMitad,
+              errorRangoForm ? styles.inputError : null,
+            ]}
             value={form.fechaFin}
             onChangeText={manejarFinForm}
             placeholder="Fecha Fin (dd/mm/aaaa)"
@@ -319,6 +324,9 @@ export default function PantallaLote({ navigation }) {
             maxLength={10}
           />
         </View>
+        {errorRangoForm ? (
+          <Text style={styles.textoErrorRango}>⚠️ {errorRangoForm}</Text>
+        ) : null}
         <BotonAccion
           titulo="➕  Agregar a la lista"
           onPress={agregarCaratula}
@@ -437,7 +445,10 @@ export default function PantallaLote({ navigation }) {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.modalLabel}>Fecha Fin</Text>
                   <TextInput
-                    style={styles.modalInput}
+                    style={[
+                      styles.modalInput,
+                      errorRangoEdicion ? styles.inputError : null,
+                    ]}
                     value={formEdicion.fechaFin}
                     onChangeText={manejarFinEdicion}
                     placeholder="dd/mm/aaaa"
@@ -447,6 +458,9 @@ export default function PantallaLote({ navigation }) {
                   />
                 </View>
               </View>
+              {errorRangoEdicion ? (
+                <Text style={styles.textoErrorRango}>⚠️ {errorRangoEdicion}</Text>
+              ) : null}
             </ScrollView>
 
             {/* Botones */}
@@ -516,6 +530,16 @@ const styles = StyleSheet.create({
   },
   inputMitad: {
     flex: 1,
+  },
+  inputError: {
+    borderColor: COLORES.error,
+  },
+  textoErrorRango: {
+    color: COLORES.error,
+    fontSize: TAMANOS.xs,
+    marginTop: 4,
+    marginBottom: 4,
+    fontWeight: '500',
   },
   contadorContainer: {
     flexDirection: 'row',

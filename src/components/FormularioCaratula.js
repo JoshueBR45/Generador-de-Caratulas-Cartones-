@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { COLORES, FUENTES, BORDES, ESPACIADO, TAMANOS, VALORES_POR_DEFECTO } from '../utils/constantes';
-import { formatearFechaInput, validarFechaCompleta } from '../utils/formatoFecha';
+import { formatearFechaInput, validarFechaCompleta, validarRangoFechas } from '../utils/formatoFecha';
 import { mostrarAlerta } from '../utils/alerta';
 import BotonAccion from './BotonAccion';
 
@@ -33,22 +33,17 @@ export default function FormularioCaratula({
     fechaFin: init?.fechaFin || '',
   });
 
+  const errorRango = validarRangoFechas(datos.fechaInicio, datos.fechaFin);
+
   const actualizarCampo = useCallback((campo, valor) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }));
   }, []);
 
   const manejarCambioFechaInicio = useCallback((texto) => {
-    setDatos((prev) => {
-      const fechaFormateada = formatearFechaInput(texto, prev.fechaInicio);
-      const updates = { fechaInicio: fechaFormateada };
-
-      // Si Fecha Fin estaba vacía o igual a Fecha Inicio anterior, sincronizarla
-      if (!prev.fechaFin || prev.fechaFin === prev.fechaInicio) {
-        updates.fechaFin = fechaFormateada;
-      }
-
-      return { ...prev, ...updates };
-    });
+    setDatos((prev) => ({
+      ...prev,
+      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+    }));
   }, []);
 
   const manejarCambioFechaFin = useCallback((texto) => {
@@ -78,6 +73,14 @@ export default function FormularioCaratula({
       const errFin = validarFechaCompleta(fechaFin);
       if (errFin) {
         mostrarAlerta('Fecha Fin inválida', errFin);
+        return false;
+      }
+    }
+
+    if (fechaInicio.trim() && fechaFin.trim()) {
+      const errRango = validarRangoFechas(fechaInicio, fechaFin);
+      if (errRango) {
+        mostrarAlerta('Rango de fechas inválido', errRango);
         return false;
       }
     }
@@ -148,7 +151,10 @@ export default function FormularioCaratula({
           <View style={[styles.campoContainer, styles.campoMitad]}>
             <Text style={styles.etiqueta}>Fecha Fin</Text>
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                errorRango ? styles.inputError : null,
+              ]}
               value={datos.fechaFin}
               onChangeText={manejarCambioFechaFin}
               placeholder="dd/mm/aaaa"
@@ -159,6 +165,9 @@ export default function FormularioCaratula({
             />
           </View>
         </View>
+        {errorRango ? (
+          <Text style={styles.textoErrorRango}>⚠️ {errorRango}</Text>
+        ) : null}
 
         {/* Botones de acción */}
         <View style={styles.botonesContainer}>
@@ -224,6 +233,16 @@ const styles = StyleSheet.create({
     color: COLORES.textoBlanco,
     fontSize: TAMANOS.md,
     minHeight: 50,
+  },
+  inputError: {
+    borderColor: COLORES.error,
+  },
+  textoErrorRango: {
+    color: COLORES.error,
+    fontSize: TAMANOS.xs,
+    marginTop: -ESPACIADO.md,
+    marginBottom: ESPACIADO.md,
+    fontWeight: '500',
   },
   filaDoble: {
     flexDirection: 'row',

@@ -10,7 +10,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORES, FUENTES, BORDES, ESPACIADO, TAMANOS, VALORES_POR_DEFECTO } from '../utils/constantes';
-import { formatearFechaInput, validarFechaCompleta, validarRangoFechas } from '../utils/formatoFecha';
+import {
+  formatearFechaInput,
+  formatearAñoInput,
+  validarFechaOAño,
+  validarRangoFechas,
+} from '../utils/formatoFecha';
 import { mostrarAlerta } from '../utils/alerta';
 import BotonAccion from './BotonAccion';
 
@@ -28,6 +33,12 @@ export default function FormularioCaratula({
   modoEdicion = false,
 }) {
   const init = datosIniciales || VALORES_POR_DEFECTO;
+  const esAñoInicial = (
+    /^\d{4}$/.test((init?.fechaInicio || '').trim()) ||
+    /^\d{4}$/.test((init?.fechaFin || '').trim())
+  );
+
+  const [modoFecha, setModoFecha] = useState(esAñoInicial ? 'ano' : 'completa');
   const [datos, setDatos] = useState({
     nroExpedientes: init?.nroExpedientes || '',
     fechaInicio: init?.fechaInicio || '',
@@ -36,6 +47,21 @@ export default function FormularioCaratula({
 
   const errorRango = validarRangoFechas(datos.fechaInicio, datos.fechaFin);
 
+  const cambiarModoFecha = useCallback((nuevoModo) => {
+    setModoFecha(nuevoModo);
+    if (nuevoModo === 'ano') {
+      setDatos((prev) => {
+        const aIni = prev.fechaInicio.length >= 4 ? prev.fechaInicio.slice(-4) : prev.fechaInicio;
+        const aFin = prev.fechaFin.length >= 4 ? prev.fechaFin.slice(-4) : prev.fechaFin;
+        return {
+          ...prev,
+          fechaInicio: /^\d{4}$/.test(aIni) ? aIni : '',
+          fechaFin: /^\d{4}$/.test(aFin) ? aFin : '',
+        };
+      });
+    }
+  }, []);
+
   const actualizarCampo = useCallback((campo, valor) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }));
   }, []);
@@ -43,16 +69,20 @@ export default function FormularioCaratula({
   const manejarCambioFechaInicio = useCallback((texto) => {
     setDatos((prev) => ({
       ...prev,
-      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+      fechaInicio: modoFecha === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaInicio),
     }));
-  }, []);
+  }, [modoFecha]);
 
   const manejarCambioFechaFin = useCallback((texto) => {
     setDatos((prev) => ({
       ...prev,
-      fechaFin: formatearFechaInput(texto, prev.fechaFin),
+      fechaFin: modoFecha === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaFin),
     }));
-  }, []);
+  }, [modoFecha]);
 
   const validarDatos = useCallback(() => {
     const { nroExpedientes, fechaInicio, fechaFin } = datos;
@@ -63,17 +93,17 @@ export default function FormularioCaratula({
     }
 
     if (fechaInicio.trim()) {
-      const errInicio = validarFechaCompleta(fechaInicio);
+      const errInicio = validarFechaOAño(fechaInicio, modoFecha);
       if (errInicio) {
-        mostrarAlerta('Fecha Inicio inválida', errInicio);
+        mostrarAlerta(`${modoFecha === 'ano' ? 'Año' : 'Fecha'} Inicio inválida`, errInicio);
         return false;
       }
     }
 
     if (fechaFin.trim()) {
-      const errFin = validarFechaCompleta(fechaFin);
+      const errFin = validarFechaOAño(fechaFin, modoFecha);
       if (errFin) {
-        mostrarAlerta('Fecha Fin inválida', errFin);
+        mostrarAlerta(`${modoFecha === 'ano' ? 'Año' : 'Fecha'} Fin inválida`, errFin);
         return false;
       }
     }
@@ -81,13 +111,13 @@ export default function FormularioCaratula({
     if (fechaInicio.trim() && fechaFin.trim()) {
       const errRango = validarRangoFechas(fechaInicio, fechaFin);
       if (errRango) {
-        mostrarAlerta('Rango de fechas inválido', errRango);
+        mostrarAlerta('Rango inválido', errRango);
         return false;
       }
     }
 
     return true;
-  }, [datos]);
+  }, [datos, modoFecha]);
 
   const manejarGenerar = useCallback(() => {
     if (validarDatos() && onGenerar) {
@@ -134,23 +164,76 @@ export default function FormularioCaratula({
           />
         </View>
 
+        {/* Selector de modo: Fecha completa vs Solo año */}
+        <View style={styles.selectorModoContainer}>
+          <TouchableOpacity
+            style={[
+              styles.botonModo,
+              modoFecha === 'completa' && styles.botonModoActivo,
+            ]}
+            onPress={() => cambiarModoFecha('completa')}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name="calendar-outline"
+              size={15}
+              color={modoFecha === 'completa' ? COLORES.acento : COLORES.textoGris}
+            />
+            <Text
+              style={[
+                styles.textoModo,
+                modoFecha === 'completa' && styles.textoModoActivo,
+              ]}
+            >
+              Fecha completa
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.botonModo,
+              modoFecha === 'ano' && styles.botonModoActivo,
+            ]}
+            onPress={() => cambiarModoFecha('ano')}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name="time-outline"
+              size={15}
+              color={modoFecha === 'ano' ? COLORES.acento : COLORES.textoGris}
+            />
+            <Text
+              style={[
+                styles.textoModo,
+                modoFecha === 'ano' && styles.textoModoActivo,
+              ]}
+            >
+              Solo año
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Fechas en fila */}
         <View style={styles.filaDoble}>
           <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>Fecha Inicio</Text>
+            <Text style={styles.etiqueta}>
+              {modoFecha === 'ano' ? 'Año Inicio' : 'Fecha Inicio'}
+            </Text>
             <TextInput
               style={styles.input}
               value={datos.fechaInicio}
               onChangeText={manejarCambioFechaInicio}
-              placeholder="dd/mm/aaaa"
+              placeholder={modoFecha === 'ano' ? 'ej: 2020' : 'dd/mm/aaaa'}
               placeholderTextColor={COLORES.bordeClaro}
               keyboardType="numeric"
-              maxLength={10}
+              maxLength={modoFecha === 'ano' ? 4 : 10}
               returnKeyType="next"
             />
           </View>
           <View style={[styles.campoContainer, styles.campoMitad]}>
-            <Text style={styles.etiqueta}>Fecha Fin</Text>
+            <Text style={styles.etiqueta}>
+              {modoFecha === 'ano' ? 'Año Fin' : 'Fecha Fin'}
+            </Text>
             <TextInput
               style={[
                 styles.input,
@@ -158,10 +241,10 @@ export default function FormularioCaratula({
               ]}
               value={datos.fechaFin}
               onChangeText={manejarCambioFechaFin}
-              placeholder="dd/mm/aaaa"
+              placeholder={modoFecha === 'ano' ? 'ej: 2024' : 'dd/mm/aaaa'}
               placeholderTextColor={COLORES.bordeClaro}
               keyboardType="numeric"
-              maxLength={10}
+              maxLength={modoFecha === 'ano' ? 4 : 10}
               returnKeyType="done"
             />
           </View>
@@ -248,6 +331,39 @@ const styles = StyleSheet.create({
     color: COLORES.error,
     fontSize: TAMANOS.xs,
     fontWeight: '500',
+  },
+  selectorModoContainer: {
+    flexDirection: 'row',
+    backgroundColor: COLORES.fondoInput,
+    borderRadius: BORDES.md,
+    padding: 4,
+    borderWidth: 1.5,
+    borderColor: COLORES.borde,
+    marginBottom: ESPACIADO.md,
+    gap: 6,
+  },
+  botonModo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: ESPACIADO.sm,
+    borderRadius: BORDES.sm,
+    gap: 6,
+  },
+  botonModoActivo: {
+    backgroundColor: 'rgba(255, 214, 0, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 214, 0, 0.35)',
+  },
+  textoModo: {
+    color: COLORES.textoGris,
+    fontSize: TAMANOS.sm,
+    fontWeight: '600',
+  },
+  textoModoActivo: {
+    color: COLORES.acento,
+    fontWeight: '700',
   },
   filaDoble: {
     flexDirection: 'row',

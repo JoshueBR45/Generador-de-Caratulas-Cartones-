@@ -23,7 +23,8 @@ import { mostrarAlerta } from '../utils/alerta';
 import { COLORES, BORDES, ESPACIADO, TAMANOS } from '../utils/constantes';
 import {
   formatearFechaInput,
-  validarFechaCompleta,
+  formatearAñoInput,
+  validarFechaOAño,
   validarRangoFechas,
 } from '../utils/formatoFecha';
 
@@ -42,13 +43,49 @@ export default function PantallaLote({ navigation }) {
   const [cargando, setCargando] = useState(false);
   const [listaCaratulas, setListaCaratulas] = useState([]);
 
+  // Modo de fecha en formulario rápido: 'completa' (dd/mm/aaaa) | 'ano' (aaaa)
+  const [modoFecha, setModoFecha] = useState('completa');
+
   // Formulario rápido
   const [form, setForm] = useState(FORM_VACIO);
 
   // Modal de edición
   const [modalVisible, setModalVisible] = useState(false);
   const [itemEditando, setItemEditando] = useState(null);
+  const [modoFechaEdicion, setModoFechaEdicion] = useState('completa');
   const [formEdicion, setFormEdicion] = useState(FORM_VACIO);
+
+  // ─── Cambiar modo en form rápido ──────────────────────────────────────────
+  const cambiarModoFecha = useCallback((nuevoModo) => {
+    setModoFecha(nuevoModo);
+    if (nuevoModo === 'ano') {
+      setForm((prev) => {
+        const aIni = prev.fechaInicio.length >= 4 ? prev.fechaInicio.slice(-4) : prev.fechaInicio;
+        const aFin = prev.fechaFin.length >= 4 ? prev.fechaFin.slice(-4) : prev.fechaFin;
+        return {
+          ...prev,
+          fechaInicio: /^\d{4}$/.test(aIni) ? aIni : '',
+          fechaFin: /^\d{4}$/.test(aFin) ? aFin : '',
+        };
+      });
+    }
+  }, []);
+
+  // ─── Cambiar modo en modal de edición ─────────────────────────────────────
+  const cambiarModoEdicion = useCallback((nuevoModo) => {
+    setModoFechaEdicion(nuevoModo);
+    if (nuevoModo === 'ano') {
+      setFormEdicion((prev) => {
+        const aIni = prev.fechaInicio.length >= 4 ? prev.fechaInicio.slice(-4) : prev.fechaInicio;
+        const aFin = prev.fechaFin.length >= 4 ? prev.fechaFin.slice(-4) : prev.fechaFin;
+        return {
+          ...prev,
+          fechaInicio: /^\d{4}$/.test(aIni) ? aIni : '',
+          fechaFin: /^\d{4}$/.test(aFin) ? aFin : '',
+        };
+      });
+    }
+  }, []);
 
   // ─── Helpers form rápido ──────────────────────────────────────────────────
   const actualizarForm = useCallback((campo, valor) => {
@@ -58,16 +95,20 @@ export default function PantallaLote({ navigation }) {
   const manejarInicioForm = useCallback((texto) => {
     setForm((prev) => ({
       ...prev,
-      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+      fechaInicio: modoFecha === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaInicio),
     }));
-  }, []);
+  }, [modoFecha]);
 
   const manejarFinForm = useCallback((texto) => {
     setForm((prev) => ({
       ...prev,
-      fechaFin: formatearFechaInput(texto, prev.fechaFin),
+      fechaFin: modoFecha === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaFin),
     }));
-  }, []);
+  }, [modoFecha]);
 
   // ─── Helpers form edición ────────────────────────────────────────────────
   const actualizarEdicion = useCallback((campo, valor) => {
@@ -77,33 +118,37 @@ export default function PantallaLote({ navigation }) {
   const manejarInicioEdicion = useCallback((texto) => {
     setFormEdicion((prev) => ({
       ...prev,
-      fechaInicio: formatearFechaInput(texto, prev.fechaInicio),
+      fechaInicio: modoFechaEdicion === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaInicio),
     }));
-  }, []);
+  }, [modoFechaEdicion]);
 
   const manejarFinEdicion = useCallback((texto) => {
     setFormEdicion((prev) => ({
       ...prev,
-      fechaFin: formatearFechaInput(texto, prev.fechaFin),
+      fechaFin: modoFechaEdicion === 'ano'
+        ? formatearAñoInput(texto)
+        : formatearFechaInput(texto, prev.fechaFin),
     }));
-  }, []);
+  }, [modoFechaEdicion]);
 
   // Validar rango de fechas en tiempo real para feedback visual
   const errorRangoForm = validarRangoFechas(form.fechaInicio, form.fechaFin);
   const errorRangoEdicion = validarRangoFechas(formEdicion.fechaInicio, formEdicion.fechaFin);
 
   // ─── Validar formulario (devuelve mensaje o null) ─────────────────────────
-  const validarForm = useCallback((f) => {
+  const validarForm = useCallback((f, modo = 'auto') => {
     if (!f.nroExpedientes.trim()) {
       return 'Ingresa el número de expedientes.';
     }
     if (f.fechaInicio) {
-      const err = validarFechaCompleta(f.fechaInicio);
-      if (err) return `Fecha Inicio no válida.\n${err}`;
+      const err = validarFechaOAño(f.fechaInicio, modo);
+      if (err) return `${modo === 'ano' ? 'Año' : 'Fecha'} Inicio no válida.\n${err}`;
     }
     if (f.fechaFin) {
-      const err = validarFechaCompleta(f.fechaFin);
-      if (err) return `Fecha Fin no válida.\n${err}`;
+      const err = validarFechaOAño(f.fechaFin, modo);
+      if (err) return `${modo === 'ano' ? 'Año' : 'Fecha'} Fin no válida.\n${err}`;
     }
     if (f.fechaInicio && f.fechaFin) {
       const errRango = validarRangoFechas(f.fechaInicio, f.fechaFin);
@@ -114,7 +159,7 @@ export default function PantallaLote({ navigation }) {
 
   // ─── Agregar nueva carátula ───────────────────────────────────────────────
   const agregarCaratula = useCallback(() => {
-    const error = validarForm(form);
+    const error = validarForm(form, modoFecha);
     if (error) {
       mostrarAlerta('Datos inválidos', error);
       return;
@@ -129,22 +174,26 @@ export default function PantallaLote({ navigation }) {
 
     setListaCaratulas((prev) => [...prev, nueva]);
     setForm(FORM_VACIO);
-  }, [form, validarForm]);
+  }, [form, modoFecha, validarForm]);
 
   // ─── Abrir modal de edición ───────────────────────────────────────────────
   const abrirEdicion = useCallback((item) => {
     setItemEditando(item);
+    const inicio = item.fechaInicio || '';
+    const fin = item.fechaFin || '';
+    const esAño = (/^\d{4}$/.test(inicio.trim()) || /^\d{4}$/.test(fin.trim()));
+    setModoFechaEdicion(esAño ? 'ano' : 'completa');
     setFormEdicion({
       nroExpedientes: item.nroExpedientes || '',
-      fechaInicio: item.fechaInicio || '',
-      fechaFin: item.fechaFin || '',
+      fechaInicio: inicio,
+      fechaFin: fin,
     });
     setModalVisible(true);
   }, []);
 
   // ─── Guardar edición ──────────────────────────────────────────────────────
   const guardarEdicion = useCallback(() => {
-    const error = validarForm(formEdicion);
+    const error = validarForm(formEdicion, modoFechaEdicion);
     if (error) {
       mostrarAlerta('Datos inválidos', error);
       return;
@@ -166,7 +215,7 @@ export default function PantallaLote({ navigation }) {
     setModalVisible(false);
     setItemEditando(null);
     setFormEdicion(FORM_VACIO);
-  }, [formEdicion, itemEditando, validarForm]);
+  }, [formEdicion, itemEditando, modoFechaEdicion, validarForm]);
 
   // ─── Cancelar edición ─────────────────────────────────────────────────────
   const cancelarEdicion = useCallback(() => {
@@ -304,15 +353,69 @@ export default function PantallaLote({ navigation }) {
           placeholderTextColor={COLORES.bordeClaro}
           autoCapitalize="characters"
         />
+
+        {/* Selector de modo: Fecha completa vs Solo año */}
+        <View style={styles.selectorModoContainer}>
+          <TouchableOpacity
+            style={[
+              styles.botonModo,
+              modoFecha === 'completa' && styles.botonModoActivo,
+            ]}
+            onPress={() => cambiarModoFecha('completa')}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name="calendar-outline"
+              size={14}
+              color={modoFecha === 'completa' ? COLORES.acento : COLORES.textoGris}
+            />
+            <Text
+              style={[
+                styles.textoModo,
+                modoFecha === 'completa' && styles.textoModoActivo,
+              ]}
+            >
+              Fecha completa
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.botonModo,
+              modoFecha === 'ano' && styles.botonModoActivo,
+            ]}
+            onPress={() => cambiarModoFecha('ano')}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name="time-outline"
+              size={14}
+              color={modoFecha === 'ano' ? COLORES.acento : COLORES.textoGris}
+            />
+            <Text
+              style={[
+                styles.textoModo,
+                modoFecha === 'ano' && styles.textoModoActivo,
+              ]}
+            >
+              Solo año
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.filaInputs}>
           <TextInput
             style={[styles.inputRapido, styles.inputMitad]}
             value={form.fechaInicio}
             onChangeText={manejarInicioForm}
-            placeholder="Fecha Inicio (dd/mm/aaaa)"
+            placeholder={
+              modoFecha === 'ano'
+                ? 'Año Inicio (ej: 2020)'
+                : 'Fecha Inicio (dd/mm/aaaa)'
+            }
             placeholderTextColor={COLORES.bordeClaro}
             keyboardType="numeric"
-            maxLength={10}
+            maxLength={modoFecha === 'ano' ? 4 : 10}
           />
           <TextInput
             style={[
@@ -322,10 +425,14 @@ export default function PantallaLote({ navigation }) {
             ]}
             value={form.fechaFin}
             onChangeText={manejarFinForm}
-            placeholder="Fecha Fin (dd/mm/aaaa)"
+            placeholder={
+              modoFecha === 'ano'
+                ? 'Año Fin (ej: 2024)'
+                : 'Fecha Fin (dd/mm/aaaa)'
+            }
             placeholderTextColor={COLORES.bordeClaro}
             keyboardType="numeric"
-            maxLength={10}
+            maxLength={modoFecha === 'ano' ? 4 : 10}
           />
         </View>
         {errorRangoForm ? (
@@ -440,22 +547,75 @@ export default function PantallaLote({ navigation }) {
                 autoCapitalize="characters"
               />
 
+              {/* Selector de modo en edición */}
+              <View style={[styles.selectorModoContainer, { marginTop: ESPACIADO.sm, marginBottom: ESPACIADO.xs }]}>
+                <TouchableOpacity
+                  style={[
+                    styles.botonModo,
+                    modoFechaEdicion === 'completa' && styles.botonModoActivo,
+                  ]}
+                  onPress={() => cambiarModoEdicion('completa')}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="calendar-outline"
+                    size={14}
+                    color={modoFechaEdicion === 'completa' ? COLORES.acento : COLORES.textoGris}
+                  />
+                  <Text
+                    style={[
+                      styles.textoModo,
+                      modoFechaEdicion === 'completa' && styles.textoModoActivo,
+                    ]}
+                  >
+                    Fecha completa
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.botonModo,
+                    modoFechaEdicion === 'ano' && styles.botonModoActivo,
+                  ]}
+                  onPress={() => cambiarModoEdicion('ano')}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="time-outline"
+                    size={14}
+                    color={modoFechaEdicion === 'ano' ? COLORES.acento : COLORES.textoGris}
+                  />
+                  <Text
+                    style={[
+                      styles.textoModo,
+                      modoFechaEdicion === 'ano' && styles.textoModoActivo,
+                    ]}
+                  >
+                    Solo año
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
               <View style={styles.filaInputs}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Fecha Inicio</Text>
+                  <Text style={styles.modalLabel}>
+                    {modoFechaEdicion === 'ano' ? 'Año Inicio' : 'Fecha Inicio'}
+                  </Text>
                   <TextInput
                     style={styles.modalInput}
                     value={formEdicion.fechaInicio}
                     onChangeText={manejarInicioEdicion}
-                    placeholder="dd/mm/aaaa"
+                    placeholder={modoFechaEdicion === 'ano' ? 'ej: 2020' : 'dd/mm/aaaa'}
                     placeholderTextColor={COLORES.bordeClaro}
                     keyboardType="numeric"
-                    maxLength={10}
+                    maxLength={modoFechaEdicion === 'ano' ? 4 : 10}
                   />
                 </View>
                 <View style={{ width: ESPACIADO.sm }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalLabel}>Fecha Fin</Text>
+                  <Text style={styles.modalLabel}>
+                    {modoFechaEdicion === 'ano' ? 'Año Fin' : 'Fecha Fin'}
+                  </Text>
                   <TextInput
                     style={[
                       styles.modalInput,
@@ -463,10 +623,10 @@ export default function PantallaLote({ navigation }) {
                     ]}
                     value={formEdicion.fechaFin}
                     onChangeText={manejarFinEdicion}
-                    placeholder="dd/mm/aaaa"
+                    placeholder={modoFechaEdicion === 'ano' ? 'ej: 2024' : 'dd/mm/aaaa'}
                     placeholderTextColor={COLORES.bordeClaro}
                     keyboardType="numeric"
-                    maxLength={10}
+                    maxLength={modoFechaEdicion === 'ano' ? 4 : 10}
                   />
                 </View>
               </View>
@@ -538,6 +698,38 @@ const styles = StyleSheet.create({
     color: COLORES.textoBlanco,
     fontSize: TAMANOS.sm,
     minHeight: 42,
+  },
+  selectorModoContainer: {
+    flexDirection: 'row',
+    backgroundColor: COLORES.fondoInput,
+    borderRadius: BORDES.sm,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: COLORES.borde,
+    gap: 4,
+  },
+  botonModo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: ESPACIADO.xs + 2,
+    borderRadius: BORDES.sm - 2,
+    gap: 6,
+  },
+  botonModoActivo: {
+    backgroundColor: 'rgba(255, 214, 0, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 214, 0, 0.35)',
+  },
+  textoModo: {
+    color: COLORES.textoGris,
+    fontSize: TAMANOS.xs,
+    fontWeight: '600',
+  },
+  textoModoActivo: {
+    color: COLORES.acento,
+    fontWeight: '700',
   },
   filaInputs: {
     flexDirection: 'row',

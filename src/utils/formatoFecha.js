@@ -83,6 +83,18 @@ export function formatearFechaInput(texto = '', textoAnterior = '') {
 }
 
 /**
+ * Formatea el texto cuando se ingresa solo el año.
+ * Solo permite dígitos numéricos (máximo 4 dígitos).
+ *
+ * @param {string} texto
+ * @returns {string}
+ */
+export function formatearAñoInput(texto = '') {
+  if (!texto) return '';
+  return texto.replace(/\D/g, '').slice(0, 4);
+}
+
+/**
  * Valida si una cadena de fecha con formato dd/mm/aaaa es completamente válida.
  * Devuelve null si es válida, o un string con el mensaje de error.
  *
@@ -186,8 +198,59 @@ export function parsearFecha(fecha = '') {
 }
 
 /**
- * Valida que la fecha de fin no sea menor que la de inicio.
- * Devuelve un mensaje de error si fechaFin es menor que fechaInicio, o null si es válida.
+ * Valida si un año es válido (4 dígitos numéricos y rango razonable).
+ * Devuelve null si es válido, o un string con el mensaje de error.
+ *
+ * @param {string} año
+ * @returns {string|null}
+ */
+export function validarAño(año = '') {
+  if (!año || año.trim() === '') return null; // vacío se valida en campos requeridos
+
+  const texto = año.trim();
+  if (!/^\d{4}$/.test(texto)) {
+    return `"${año}" no es un año válido. Debe tener 4 dígitos (ej: 2024)`;
+  }
+
+  const num = parseInt(texto, 10);
+  const AÑO_MIN = 1900;
+  const AÑO_MAX = new Date().getFullYear() + 5;
+
+  if (num < AÑO_MIN || num > AÑO_MAX) {
+    return `El año ${num} no es válido. Debe estar entre ${AÑO_MIN} y ${AÑO_MAX}`;
+  }
+
+  return null;
+}
+
+/**
+ * Valida una fecha o un año según el modo ('completa', 'ano', o 'auto').
+ *
+ * @param {string} valor
+ * @param {'completa'|'ano'|'auto'} modo
+ * @returns {string|null}
+ */
+export function validarFechaOAño(valor = '', modo = 'auto') {
+  if (!valor || valor.trim() === '') return null;
+  const v = valor.trim();
+
+  if (modo === 'ano') {
+    return validarAño(v);
+  }
+  if (modo === 'completa') {
+    return validarFechaCompleta(v);
+  }
+
+  // Modo auto: si tiene exactamente 4 dígitos numéricos se valida como año
+  if (/^\d{4}$/.test(v)) {
+    return validarAño(v);
+  }
+  return validarFechaCompleta(v);
+}
+
+/**
+ * Valida que la fecha o año de fin no sea menor que la de inicio.
+ * Soporta tanto fechas completas (dd/mm/aaaa) como solo años (aaaa) o combinación.
  *
  * @param {string} fechaInicio
  * @param {string} fechaFin
@@ -195,21 +258,75 @@ export function parsearFecha(fecha = '') {
  */
 export function validarRangoFechas(fechaInicio = '', fechaFin = '') {
   if (!fechaInicio || !fechaFin) return null;
-  if (fechaInicio.trim().length < 10 || fechaFin.trim().length < 10) return null;
+  const inicioTrim = fechaInicio.trim();
+  const finTrim = fechaFin.trim();
+  if (!inicioTrim || !finTrim) return null;
 
-  const errInicio = validarFechaCompleta(fechaInicio);
-  if (errInicio) return null;
+  const esAñoInicio = /^\d{4}$/.test(inicioTrim);
+  const esAñoFin = /^\d{4}$/.test(finTrim);
 
-  const errFin = validarFechaCompleta(fechaFin);
-  if (errFin) return null;
+  // Si ambos son años de 4 dígitos
+  if (esAñoInicio && esAñoFin) {
+    const errIni = validarAño(inicioTrim);
+    if (errIni) return null;
+    const errFin = validarAño(finTrim);
+    if (errFin) return null;
 
-  const dInicio = parsearFecha(fechaInicio);
-  const dFin = parsearFecha(fechaFin);
+    const yIni = parseInt(inicioTrim, 10);
+    const yFin = parseInt(finTrim, 10);
+    if (yFin < yIni) {
+      return 'El año de fin no puede ser menor que el año de inicio.';
+    }
+    return null;
+  }
 
-  if (!dInicio || !dFin) return null;
+  // Si ambos son fechas completas (esperamos longitud >= 10 con formato dd/mm/aaaa)
+  if (!esAñoInicio && !esAñoFin) {
+    if (inicioTrim.length < 10 || finTrim.length < 10) return null;
 
-  if (dFin.getTime() < dInicio.getTime()) {
-    return 'La fecha de fin no puede ser menor que la fecha de inicio.';
+    const errInicio = validarFechaCompleta(inicioTrim);
+    if (errInicio) return null;
+
+    const errFin = validarFechaCompleta(finTrim);
+    if (errFin) return null;
+
+    const dInicio = parsearFecha(inicioTrim);
+    const dFin = parsearFecha(finTrim);
+
+    if (!dInicio || !dFin) return null;
+
+    if (dFin.getTime() < dInicio.getTime()) {
+      return 'La fecha de fin no puede ser menor que la fecha de inicio.';
+    }
+    return null;
+  }
+
+  // Caso mixto: uno es año y el otro es fecha completa
+  let yIni, yFin;
+  if (esAñoInicio) {
+    const errIni = validarAño(inicioTrim);
+    if (errIni) return null;
+    yIni = parseInt(inicioTrim, 10);
+
+    const errFin = validarFechaCompleta(finTrim);
+    if (errFin) return null;
+    const dFin = parsearFecha(finTrim);
+    if (!dFin) return null;
+    yFin = dFin.getFullYear();
+  } else {
+    const errIni = validarFechaCompleta(inicioTrim);
+    if (errIni) return null;
+    const dIni = parsearFecha(inicioTrim);
+    if (!dIni) return null;
+    yIni = dIni.getFullYear();
+
+    const errFin = validarAño(finTrim);
+    if (errFin) return null;
+    yFin = parseInt(finTrim, 10);
+  }
+
+  if (yFin < yIni) {
+    return 'El año de fin no puede ser menor que el año de inicio.';
   }
 
   return null;

@@ -1,10 +1,11 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   TextInput,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -392,3 +393,4 @@ const styles = StyleSheet.create({
     marginTop: ESPACIADO.sm,
   },
 });
+
